@@ -17,7 +17,7 @@ function destinationFor(hostname) {
 export default {
   async fetch(request) {
     const incoming = new URL(request.url);
-    const hostname = (request.headers.get("host") || incoming.hostname).toLowerCase();
+    const hostname = incoming.hostname.toLowerCase();
     const destination = destinationFor(hostname);
 
     if (!destination) {
