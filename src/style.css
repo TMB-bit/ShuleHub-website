@@ -10,3 +10,16 @@
 .school-levels button{border:1px solid #cbd9e8;background:#fff;color:#365675;border-radius:999px;padding:10px 17px;font:700 12px 'DM Sans',sans-serif;cursor:pointer}
 .school-levels button:hover{border-color:#2675d8;color:#205fa8}
 .school-levels button.active{background:#176fba;border-color:#176fba;color:#fff;box-shadow:0 6px 16px #176fba25}
+
+.school-motto{font-size:19px!important;font-weight:700;color:#245f9f!important;margin-top:-4px}
+.school-logo{width:88px;height:88px;object-fit:contain;background:#fff;border:1px solid #e3ebf4;border-radius:20px;padding:10px;margin:20px 0 0}
+.about-grid,.school-contact,.school-more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:32px}
+.about-card,.school-contact article,.school-more article{background:#fff;border:1px solid #e3ebf4;border-radius:18px;padding:25px;min-width:0}
+.about-card h2,.school-contact h2,.school-more h2{font:700 18px Manrope;color:#1d3e5e;margin:0 0 13px}
+.about-card p,.school-contact p,.school-more p{font-size:14px;color:#708197;line-height:1.8;overflow-wrap:anywhere}
+.about-card small{display:block;color:#52708e;letter-spacing:0;margin-top:8px}
+.school-contact{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:18px}
+.school-contact a{color:#216eb7;text-decoration:none}
+.school-contact a:hover{text-decoration:underline}
+.school-more{margin-top:18px}
+@media(max-width:700px){.about-grid,.school-contact,.school-more{grid-template-columns:1fr}.school-logo{width:72px;height:72px}}
