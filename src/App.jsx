@@ -56,12 +56,34 @@ export default function App() {
     <main>
       <small>TOVUTI RASMI YA SHULE</small>
       <h1>{title}</h1>
+      {school?.motto && <p className="school-motto">“{school.motto}”</p>}
+      {school?.logo_path && <img className="school-logo" src={school.logo_path} alt={'Logo ya '+title}/>} 
       {levels.length > 0 && <div className="school-levels" aria-label="Chagua ngazi ya elimu">
         {levels.map(level => <button key={level} type="button" className={selectedLevel === level ? 'active' : ''} onClick={() => setSelectedLevel(level)}>{levelNames[level] || level}</button>)}
       </div>}
       <p>{currentLevelName ? `Karibu kwenye sehemu ya ${currentLevelName} ya shule.` : 'Mahali pa kupata taarifa za shule, walimu, taaluma, matokeo na matangazo.'}</p>
-      <section>
-        <article><h2>Kuhusu shule</h2><p>Historia, dira, dhamira na uongozi wa shule.</p></article>
+      <section className="about-grid">
+        <article className="about-card"><h2>Kuhusu shule</h2><p>{school?.about || 'Taarifa za historia ya shule zitawekwa hapa.'}</p>{school?.founded_year && <small>Ilianzishwa mwaka {school.founded_year}</small>}{school?.registration_number && <small>Namba ya usajili: {school.registration_number}</small>}{school?.headteacher_name && <small>Mkuu wa shule: {school.headteacher_name}</small>}</article>
+        <article className="about-card"><h2>Dira ya shule</h2><p>{school?.vision || 'Dira ya shule itaonekana hapa.'}</p></article>
+        <article className="about-card"><h2>Dhamira ya shule</h2><p>{school?.mission || 'Dhamira ya shule itaonekana hapa.'}</p></article>
+      </section>
+      <section className="school-contact">
+        <article><h2>Mawasiliano ya shule</h2>
+          {school?.contact_email && <p><b>Email:</b> <a href={'mailto:'+school.contact_email}>{school.contact_email}</a></p>}
+          {school?.contact_phone && <p><b>Simu:</b> <a href={'tel:'+school.contact_phone}>{school.contact_phone}</a></p>}
+          {school?.whatsapp_phone && <p><b>WhatsApp:</b> <a href={'https://wa.me/'+school.whatsapp_phone.replace(/[^0-9]/g,'')} target="_blank" rel="noreferrer">{school.whatsapp_phone}</a></p>}
+          {(school?.physical_address || school?.district || school?.region) && <p><b>Anuani:</b> {[school?.physical_address,school?.district,school?.region].filter(Boolean).join(', ')}</p>}
+          {school?.postal_address && <p><b>S.L.P:</b> {school.postal_address}</p>}
+        </article>
+        <article><h2>Tovuti na mitandao</h2>
+          {school?.website_url && <p><a href={school.website_url} target="_blank" rel="noreferrer">Tovuti rasmi</a></p>}
+          {school?.facebook_url && <p><a href={school.facebook_url} target="_blank" rel="noreferrer">Facebook</a></p>}
+          {school?.instagram_url && <p><a href={school.instagram_url} target="_blank" rel="noreferrer">Instagram</a></p>}
+          {school?.youtube_url && <p><a href={school.youtube_url} target="_blank" rel="noreferrer">YouTube</a></p>}
+          {!school?.website_url && !school?.facebook_url && !school?.instagram_url && !school?.youtube_url && <p>Mitandao ya kijamii ya shule itaonekana hapa.</p>}
+        </article>
+      </section>
+      <section className="school-more">
         <article><h2>Walimu na taaluma</h2><p>{currentLevelName ? `Taarifa za walimu na masomo ya ${currentLevelName}.` : 'Ngazi ya elimu, masomo na taarifa za walimu.'}</p></article>
         <article><h2>Matokeo na matangazo</h2><p>{currentLevelName ? `Matokeo, ratiba na matangazo ya ${currentLevelName}.` : 'Matokeo, ratiba na taarifa muhimu.'}</p></article>
       </section>
