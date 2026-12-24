@@ -1,0 +1,6 @@
+@media (max-width: 760px) {
+  .sh-website-home { padding: 22px 16px; }
+  .sh-website-home .about-grid,
+  .sh-website-home .school-contact,
+  .sh-website-home .school-more { grid-template-columns: 1fr; }
+}

@@ -58,7 +58,7 @@ export default function App() {
 
   const title = school?.school_name || (isSchoolSite ? firstLabel.replaceAll('-', ' ') : 'Karibu ShuleHub');
   const currentLevelName = levelNames[selectedLevel] || selectedLevel;
-  return <>
+  return <div className="sh-website-home">
     <nav><b>Shule<span>Hub</span></b><a href="https://shulehub.us.ci">ShuleHub</a></nav>
     <main>
       <small>TOVUTI RASMI YA SHULE</small>
@@ -99,5 +99,5 @@ export default function App() {
       </section>
     </main>
     <footer>Imewezeshwa na ShuleHub · Ngazi zote za shule kwenye anwani moja</footer>
-  </>;
+  </div>;
 }
