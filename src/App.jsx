@@ -13,6 +13,10 @@ export default function App() {
   const [selectedLevel, setSelectedLevel] = useState('');
   const [loading, setLoading] = useState(isSchoolSite);
   const [error, setError] = useState('');
+  const initialLevel = window.location.pathname.split('/').filter(Boolean)[0] || '';
+  const [requestedLevel, setRequestedLevel] = useState(
+    ['primary', 'secondary', 'advanced'].includes(initialLevel) ? initialLevel : ''
+  );
 
   useEffect(() => {
     let active = true;
@@ -39,7 +43,10 @@ export default function App() {
         const available = [...new Set(records.map(item => item.education_level).filter(Boolean))];
         setSchool(first);
         setLevels(available);
-        setSelectedLevel(available[0] || '');
+        const preferred = ['primary', 'secondary', 'advanced'].includes(requestedLevel)
+          ? requestedLevel
+          : '';
+        setSelectedLevel(preferred && available.includes(preferred) ? preferred : available[0] || '');
       })
       .catch(() => { if (active) setError('Imeshindikana kufungua taarifa za shule.'); })
       .finally(() => { if (active) setLoading(false); });
@@ -59,7 +66,10 @@ export default function App() {
       {school?.motto && <p className="school-motto">“{school.motto}”</p>}
       {school?.logo_path && <img className="school-logo" src={school.logo_path} alt={'Logo ya '+title}/>} 
       {levels.length > 0 && <div className="school-levels" aria-label="Chagua ngazi ya elimu">
-        {levels.map(level => <button key={level} type="button" className={selectedLevel === level ? 'active' : ''} onClick={() => setSelectedLevel(level)}>{levelNames[level] || level}</button>)}
+        {levels.map(level => <button key={level} type="button" className={selectedLevel === level ? 'active' : ''} onClick={() => {
+          setSelectedLevel(level);
+          window.history.replaceState({}, '', '/' + level);
+        }}>{levelNames[level] || level}</button>)}
       </div>}
       <p>{currentLevelName ? `Karibu kwenye sehemu ya ${currentLevelName} ya shule.` : 'Mahali pa kupata taarifa za shule, walimu, taaluma, matokeo na matangazo.'}</p>
       <section className="about-grid">

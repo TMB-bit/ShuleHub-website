@@ -9,8 +9,12 @@ const destinations = {
 function destinationFor(hostname) {
   const host = hostname.toLowerCase();
   if (destinations[host]) return destinations[host];
-  const tenantHost = /^[a-z0-9]+(?:-[a-z0-9]+)*-(primary|secondary|advanced)\.shulehub\.us\.ci$/;
-  if (tenantHost.test(host)) return "shulehub-website.pages.dev";
+  const campusHost = /^[a-z0-9]+(?:-[a-z0-9]+)*\.shulehub\.us\.ci$/;
+  const legacyLevelHost =
+    /^[a-z0-9]+(?:-[a-z0-9]+)*-(primary|secondary|advanced)\.shulehub\.us\.ci$/;
+  if (campusHost.test(host) || legacyLevelHost.test(host)) {
+    return "shulehub-website.pages.dev";
+  }
   return null;
 }
 
