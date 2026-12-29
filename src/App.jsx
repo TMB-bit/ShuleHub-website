@@ -14,6 +14,7 @@ import Navbar from './components/Navbar/Navbar';
 import Footer from './components/Footer/Footer';
 import { useLanguage } from './i18n/LanguageContext';
 import { useSchoolSite } from './context/SchoolSiteContext.jsx';
+import { schoolLogoUrl } from './lib/supabase';
 
 const SITE_URL = typeof window !== 'undefined' ? window.location.origin : '';
 const DEFAULT_TITLE = 'ShuleHub | Tovuti rasmi ya shule';
@@ -50,8 +51,8 @@ const PAGE_SEO = {
 
 const PAGE_SEO_EN = {
   '/': {
-    title: 'Mwisho wa Shamba Secondary School | Official School Website',
-    description: 'Official website of Mwisho wa Shamba Secondary School in Mombo, Korogwe, Tanga, Tanzania. NECTA Centre Number S3375.',
+    title: 'Official School Website',
+    description: 'Official school website powered by ShuleHub. Find school information, teachers, resources, contacts and published results.',
     robots: 'index, follow, max-image-preview:large',
   },
   '/kuhusu': {
@@ -91,6 +92,7 @@ function AppContent() {
   const { language } = useLanguage();
   const { school: resolvedSchool } = useSchoolSite();
   const schoolName = resolvedSchool?.school_name || 'ShuleHub';
+  const schoolLogo = schoolLogoUrl(resolvedSchool?.logo_path);
   const location = useLocation();
   const isStudentResultView = /^\/matokeo\/(necta|shule)\/view\//.test(location.pathname);
 
@@ -109,10 +111,10 @@ function AppContent() {
     const pageLabel = page?.title?.split('|')[0]?.trim() || (language === 'en' ? 'Official School Website' : 'Tovuti rasmi ya shule');
     const title = isStudentResultView
       ? (language === 'en' ? `Student Results | ${schoolName}` : `Matokeo ya Mwanafunzi | ${schoolName}`)
-      : `${pageLabel.replace(/Mwisho wa Shamba Secondary School/gi, schoolName)} | ${schoolName}`;
+      : `${pageLabel} | ${schoolName}`;
     const description = isStudentResultView
       ? (language === 'en' ? `Student results are available through ${schoolName}'s results page.` : `Taarifa za matokeo zinafunguliwa kupitia ukurasa wa matokeo wa ${schoolName}.`)
-      : (page?.description || DEFAULT_DESCRIPTION).replace(/Mwisho wa Shamba Secondary School/gi, schoolName);
+      : (page?.description || DEFAULT_DESCRIPTION);
     const robots = isStudentResultView
       ? 'noindex, nofollow'
       : (page?.robots || 'index, follow, max-image-preview:large');
@@ -122,16 +124,16 @@ function AppContent() {
     setMetaTag('name', 'description', description);
     setMetaTag('name', 'robots', robots);
     setMetaTag('property', 'og:type', 'website');
-    setMetaTag('property', 'og:site_name', 'Mwisho wa Shamba Secondary School');
+    setMetaTag('property', 'og:site_name', schoolName);
     setMetaTag('property', 'og:title', title);
     setMetaTag('property', 'og:description', description);
     setMetaTag('property', 'og:url', canonical);
     setMetaTag('property', 'og:locale', language === 'en' ? 'en_GB' : 'sw_TZ');
-    setMetaTag('property', 'og:image', `${SITE_URL}/logo.png`);
+    setMetaTag('property', 'og:image', new URL(schoolLogo, SITE_URL).toString());
     setMetaTag('name', 'twitter:card', 'summary');
     setMetaTag('name', 'twitter:title', title);
     setMetaTag('name', 'twitter:description', description);
-    setMetaTag('name', 'twitter:image', `${SITE_URL}/logo.png`);
+    setMetaTag('name', 'twitter:image', new URL(schoolLogo, SITE_URL).toString());
 
     let canonicalLink = document.head.querySelector('link[rel="canonical"]');
     if (!canonicalLink) {
@@ -158,10 +160,12 @@ function AppContent() {
         description,
         url: canonical,
         inLanguage: language === 'en' ? 'en' : 'sw',
-        isPartOf: { '@type': 'WebSite', name: 'Mwisho wa Shamba Secondary School', url: `${SITE_URL}/` },
+        isPartOf: { '@type': 'WebSite', name: schoolName, url: `${SITE_URL}/` },
       });
     }
-  }, [location.pathname, isStudentResultView, language]);
+    const iconLinks = document.head.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]');
+    iconLinks.forEach(link => { link.href = schoolLogo; });
+  }, [location.pathname, isStudentResultView, language, schoolName, schoolLogo]);
 
   const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
 
@@ -202,7 +206,7 @@ function App() {
   if (loading) {
     return (
       <div className="intro-screen">
-        <img src="/logo.png" alt="Logo" className="logo-loading" />
+        <img src="/shulehub-logo.jpg" alt="ShuleHub" className="logo-loading" />
         <div className="loading-bar-container">
           <div className="loading-bar"></div>
         </div>
