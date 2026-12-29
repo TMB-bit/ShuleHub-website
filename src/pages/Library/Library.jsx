@@ -23,10 +23,10 @@ export default function Library() {
     const load = async () => {
       setLoading(true)
       setLoadError('')
-      const { data, error: requestError } = await supabase.from('library')
-        .select('id,title,title_en,form,subject,subject_en,file_type,file_url,created_at')
-        .eq('school_id', school.school_id).eq('is_published', true)
-        .order('created_at', { ascending: false }).limit(200)
+      const { data, error: requestError } = await supabase.rpc('list_public_school_library', {
+        p_hostname: window.location.hostname,
+        p_school_id: school.school_id,
+      })
       if (!active) return
       if (requestError) setLoadError(requestError.message)
       else setResources(data || [])
