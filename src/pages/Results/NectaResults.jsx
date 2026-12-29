@@ -118,7 +118,7 @@ function NectaResults() {
 
         {searchType === 'number' && (
           <div className="form-group">
-            <label>Namba ya Mtihani (Mfano: S3375/0001):</label>
+            <label>Namba ya Mtihani (mfano: namba uliyopewa na shule):</label>
             <input 
               type="text" 
               value={examNumber} 
