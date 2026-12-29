@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 
 const LanguageContext = createContext(null);
+const LANGUAGE_KEY = 'shulehub-public-site-language';
+const LEGACY_LANGUAGE_KEY = 'mwisho-school-language';
 
 const messages = {
   sw: {
@@ -30,7 +32,9 @@ const messages = {
 export function LanguageProvider({ children }) {
   const [language, setLanguage] = useState(() => {
     try {
-      const saved = window.localStorage.getItem('mwisho-school-language');
+      const saved = window.localStorage.getItem(LANGUAGE_KEY)
+        || window.localStorage.getItem(LEGACY_LANGUAGE_KEY);
+      if (saved) window.localStorage.setItem(LANGUAGE_KEY, saved);
       return saved === 'en' ? 'en' : 'sw';
     } catch {
       return 'sw';
@@ -40,7 +44,8 @@ export function LanguageProvider({ children }) {
   useEffect(() => {
     document.documentElement.lang = language;
     try {
-      window.localStorage.setItem('mwisho-school-language', language);
+      window.localStorage.setItem(LANGUAGE_KEY, language);
+      window.localStorage.removeItem(LEGACY_LANGUAGE_KEY);
     } catch {
       // The site remains usable when browser storage is unavailable.
     }
