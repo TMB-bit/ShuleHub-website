@@ -13,3 +13,13 @@ export const supabase = createClient(
   supabaseConfigured ? supabaseUrl : 'https://example.supabase.co',
   supabaseConfigured ? supabaseKey : 'missing-config-placeholder-key'
 )
+
+
+/** Resolve the public logo for the school mapped to the current hostname. */
+export function schoolLogoUrl(path) {
+  if (!path) return '/shulehub-logo.jpg';
+  const value = String(path).trim();
+  if (/^https?:\/\//i.test(value)) return value;
+  const objectPath = value.replace(/^\/+/, '').replace(/^school-logos\//i, '');
+  return supabase.storage.from('school-logos').getPublicUrl(objectPath).data.publicUrl;
+}
