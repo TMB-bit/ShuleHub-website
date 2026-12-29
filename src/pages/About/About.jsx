@@ -1,59 +1,33 @@
-import { useState, useEffect } from 'react';
-import { supabase } from '../../lib/supabase';
-import './About.css';
-import { useLanguage } from '../../i18n/LanguageContext';
+import { useSchoolSite } from '../../context/SchoolSiteContext'
+import './About.css'
+import { useLanguage } from '../../i18n/LanguageContext'
 
-function About() {
-  const { language } = useLanguage();
-  const tr = (sw, en) => language === 'en' ? en : sw;
-  const [settings, setSettings] = useState(null);
-  const [loading, setLoading] = useState(true);
+export default function About() {
+  const { language } = useLanguage()
+  const { school, loading, error } = useSchoolSite()
+  const tr = (sw: string, en: string) => language === 'en' ? en : sw
 
-  useEffect(() => {
-    const fetchSettings = async () => {
-      const { data } = await supabase.from('settings').select('*').limit(1).single();
-      if (data) setSettings(data);
-      setLoading(false);
-    };
-    fetchSettings();
-  }, []);
-
-  if (loading) {
-    return (
-      <div className="about-container">
-        <div className="skeleton skeleton-hero"></div>
-        <div className="skeleton skeleton-title"></div>
-        <div className="skeleton skeleton-card"></div>
-      </div>
-    );
-  }
+  if (loading) return <div className="about-container"><div className="skeleton skeleton-hero"/><div className="skeleton skeleton-title"/><div className="skeleton skeleton-card"/></div>
+  if (!school) return <div className="about-container"><h1>{tr('Kuhusu Shule', 'About the School')}</h1><p>{error || tr('Tovuti hii haijaunganishwa na shule.', 'This website is not linked to a school.')}</p></div>
 
   return (
-    <div className="about-container">
-      <div className="about-header">
-        <h1>{tr("Kuhusu Tovuti Yetu", "About Our School")}</h1>
-      </div>
-      <div className="about-section">
-        <p>{language === 'en' ? (settings?.about_short_en || settings?.about_short) : settings?.about_short}</p>
-      </div>
-      <div className="about-section headmaster-section">
-        <div className="headmaster-image">
-          {settings?.headmaster_image ? (
-            <img src={settings.headmaster_image} alt={tr("Mkuu wa Shule", "Headteacher")} />
-          ) : (
-            <div className="placeholder-img">{tr("Picha", "Photo")}</div>
-          )}
-        </div>
+    <main className="about-container">
+      <header className="about-header">
+        <h1>{tr('Kuhusu ', 'About ')}{school.school_name}</h1>
+        {school.motto && <p>{school.motto}</p>}
+      </header>
+      {school.about && <section className="about-section"><p>{school.about}</p></section>}
+      {(school.vision || school.mission) && <section className="about-section">
+        {school.vision && <div><h2>{tr('Dira ya Shule', 'School Vision')}</h2><p>{school.vision}</p></div>}
+        {school.mission && <div><h2>{tr('Dhamira ya Shule', 'School Mission')}</h2><p>{school.mission}</p></div>}
+      </section>}
+      <section className="about-section headmaster-section">
         <div className="headmaster-message">
-          <h2>{tr("Ujumbe wa Mkuu wa Shule", "Headteacher's Message")}</h2>
-          <p><strong>{settings?.headmaster_name}</strong></p>
-          <p className="message-text">
-            {(language === 'en' ? (settings?.headmaster_message_en || settings?.headmaster_message) : settings?.headmaster_message) || tr("Ujumbe wa Mkuu wa shule utawekwa hapa hivi karibuni.", "The headteacher's message will be published here soon.")}
-          </p>
+          <h2>{tr('Uongozi wa Shule', 'School Leadership')}</h2>
+          <p><strong>{school.headteacher_name || tr('Uongozi wa shule', 'School leadership')}</strong></p>
+          <p>{school.physical_address || ''}{school.district ? ', '+school.district : ''}{school.region ? ', '+school.region : ''}</p>
         </div>
-      </div>
-    </div>
-  );
+      </section>
+    </main>
+  )
 }
-
-export default About;
