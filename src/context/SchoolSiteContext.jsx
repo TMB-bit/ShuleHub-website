@@ -16,9 +16,13 @@ export function SchoolSiteProvider({ children }) {
   useEffect(() => {
     let active = true;
     const hostname = window.location.hostname.toLowerCase().replace(/\.$/, '');
-    const isShuleHubSubdomain = hostname.endsWith('.shulehub.us.ci');
+    const isPlatformHost = hostname === 'shulehub.us.ci'
+      || hostname === 'www.shulehub.us.ci'
+      || hostname === 'localhost'
+      || hostname === '127.0.0.1'
+      || hostname.endsWith('.pages.dev');
 
-    if (!supabaseConfigured || !isShuleHubSubdomain) {
+    if (!supabaseConfigured || isPlatformHost) {
       setLoading(false);
       return () => { active = false; };
     }
