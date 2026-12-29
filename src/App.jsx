@@ -26,24 +26,24 @@ const PAGE_SEO = {
     robots: 'index, follow, max-image-preview:large',
   },
   '/kuhusu': {
-    title: 'Kuhusu Shule | Mwisho wa Shamba Secondary School',
-    description: 'Fahamu historia, uongozi, dira na taarifa muhimu kuhusu Mwisho wa Shamba Secondary School, Mombo, Korogwe, Tanga.',
+    title: 'Kuhusu Shule',
+    description: 'Fahamu historia, uongozi, dira na taarifa muhimu kuhusu shule hii.',
   },
   '/walimu': {
-    title: 'Majina na Wasifu wa Walimu | Mwisho wa Shamba Secondary School',
-    description: 'Tafuta majina ya walimu wa Mwisho wa Shamba Secondary School, Mombo, Korogwe. Soma wasifu, nafasi na masomo wanayofundisha.',
+    title: 'Majina na Wasifu wa Walimu',
+    description: 'Tafuta majina ya walimu wa shule hii na masomo wanayofundisha.',
   },
   '/maktaba': {
-    title: 'Maktaba ya Masomo na Mitihani | Mwisho wa Shamba Secondary School',
-    description: 'Pata notes, past papers, video na nyenzo za kujifunzia kutoka maktaba ya Mwisho wa Shamba Secondary School.',
+    title: 'Maktaba ya Masomo na Mitihani',
+    description: 'Pata nyenzo za kujifunzia zilizochapishwa na shule hii.',
   },
   '/mawasiliano': {
-    title: 'Mawasiliano | Mwisho wa Shamba Secondary School',
-    description: 'Wasiliana na Mwisho wa Shamba Secondary School, Mombo, Korogwe, Tanga kwa maulizo na taarifa za shule.',
+    title: 'Mawasiliano',
+    description: 'Wasiliana na uongozi wa shule kupitia taarifa rasmi za mawasiliano.',
   },
   '/matokeo': {
-    title: 'Matokeo ya Kidato cha Pili na Nne | NECTA na Shule - Mwisho wa Shamba',
-    description: 'Tafuta matokeo ya Kidato cha Pili (FTNA), Kidato cha Nne (CSEE), na mitihani ya ndani ya Mwisho wa Shamba Secondary School, Mombo, Korogwe.',
+    title: 'Matokeo Yaliyotangazwa',
+    description: 'Tafuta matokeo yaliyothibitishwa na kuchapishwa na shule hii.',
   },
 };
 
@@ -55,24 +55,24 @@ const PAGE_SEO_EN = {
     robots: 'index, follow, max-image-preview:large',
   },
   '/kuhusu': {
-    title: 'About the School | Mwisho wa Shamba Secondary School',
-    description: 'Learn about the history, leadership, vision and key information of Mwisho wa Shamba Secondary School in Mombo, Korogwe, Tanga.',
+    title: 'About the School',
+    description: 'Learn about this school, its leadership, vision and mission.',
   },
   '/walimu': {
-    title: 'Teachers and Staff | Mwisho wa Shamba Secondary School',
-    description: 'Meet the teachers of Mwisho wa Shamba Secondary School in Mombo, Korogwe, Tanga.',
+    title: 'Teachers and Staff',
+    description: 'Meet the teachers of this school and the subjects they teach.',
   },
   '/maktaba': {
-    title: 'Learning Resources and Past Papers | Mwisho wa Shamba Secondary School',
-    description: 'Access notes, past papers, videos and learning resources from Mwisho wa Shamba Secondary School.',
+    title: 'Learning Resources',
+    description: 'Access learning resources published by this school.',
   },
   '/mawasiliano': {
-    title: 'Contact the School | Mwisho wa Shamba Secondary School',
-    description: 'Contact Mwisho wa Shamba Secondary School in Mombo, Korogwe, Tanga, Tanzania.',
+    title: 'Contact the School',
+    description: 'Contact the school using its official contact details.',
   },
   '/matokeo': {
-    title: 'Examination Results | NECTA and School Results | Mwisho wa Shamba',
-    description: 'Find Form Two (FTNA), Form Four (CSEE) and internal school examination results from Mwisho wa Shamba Secondary School.',
+    title: 'Published Examination Results',
+    description: 'Search for examination results verified and published by this school.',
   },
 };
 
@@ -99,8 +99,8 @@ function AppContent() {
     const page = (language === 'en' ? PAGE_SEO_EN[path] : PAGE_SEO[path]) || (
       /^\/walimu\/[^/]+$/.test(path)
         ? {
-            title: language === 'en' ? 'Teacher Profile | Mwisho wa Shamba Secondary School' : 'Wasifu wa Mwalimu | Mwisho wa Shamba Secondary School',
-            description: language === 'en' ? 'Teacher information from Mwisho wa Shamba Secondary School, Mombo, Korogwe, Tanga.' : 'Taarifa za mwalimu wa Mwisho wa Shamba Secondary School, Mombo, Korogwe, Tanga.',
+            title: language === 'en' ? 'Teacher Profile' : 'Wasifu wa Mwalimu',
+            description: language === 'en' ? 'Teacher information from this school.' : 'Taarifa za mwalimu wa shule hii.',
           }
         : null
     );
