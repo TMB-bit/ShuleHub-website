@@ -5,13 +5,11 @@ import { useSchoolSite } from '../../context/SchoolSiteContext'
 import { useLanguage } from '../../i18n/LanguageContext'
 import './Teachers.css'
 
-type PublicTeacher = { school_id: string; teacher_id: string; full_name: string; subjects: string[] }
-
 export default function Teachers() {
   const { language } = useLanguage()
   const { school, loading: schoolLoading, error: schoolError } = useSchoolSite()
-  const tr = (sw: string, en: string) => language === 'en' ? en : sw
-  const [teachers, setTeachers] = useState<PublicTeacher[]>([])
+  const tr = (sw, en) => language === 'en' ? en : sw
+  const [teachers, setTeachers] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -29,7 +27,7 @@ export default function Teachers() {
       })
       if (!active) return
       if (requestError) setError(requestError.message)
-      else setTeachers(((Array.isArray(data) ? data : []) as PublicTeacher[]).filter(item => item.school_id === school.school_id))
+      else setTeachers((Array.isArray(data) ? data : []).filter(item => item.school_id === school.school_id))
       setLoading(false)
     }
     void load()
