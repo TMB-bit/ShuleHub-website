@@ -35,15 +35,15 @@ export default function Footer() {
           <div className="footer-contact">
             <h3>{t("contactUs")}</h3>
             {school?.physical_address && <p><span>⌖</span>{school.physical_address}</p>}
-            {school?.contact_phone && <a href={'tel:' + school.contact_phone.replace(/[^+\d]/g, '')}><span>☎</span>{settings.contact_phone}</a>}
-            {school?.contact_email && <a href={'mailto:' + school.contact_email}><span>✉</span>{settings.contact_email}</a>}
-            {!settings?.contact_address && !settings?.contact_phone && !settings?.contact_email && <p className="footer-contact-empty">{t("contactPending")}</p>}
+            {school?.contact_phone && <a href={'tel:' + school.contact_phone.replace(/[^+\d]/g, '')}><span>☎</span>{school.contact_phone}</a>}
+            {school?.contact_email && <a href={'mailto:' + school.contact_email}><span>✉</span>{school.contact_email}</a>}
+            {!school?.physical_address && !school?.contact_phone && !school?.contact_email && <p className="footer-contact-empty">{t("contactPending")}</p>}
           </div>
         </div>
       </div>
 
       <div className="footer-bottom">
-        <p>© {new Date().getFullYear()} {settings?.school_name || 'Mwisho wa Shamba Secondary School'}. {t("rights")}</p>
+        <p>© {new Date().getFullYear()} {schoolName}. {t("rights")}</p>
         <span className="footer-credit">Volunteer Web Developer: <strong>Martin Isaya Peramiho</strong></span>
       </div>
     </footer>
