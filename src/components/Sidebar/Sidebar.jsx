@@ -22,7 +22,7 @@ export default function Sidebar({ isOpen, toggleSidebar }) {
       <aside className={`sidebar ${isOpen ? 'open' : ''}`} aria-label="Menyu kuu">
         <div className="sidebar-header">
           <button className="close-btn" onClick={toggleSidebar} aria-label="Funga menyu">✕</button>
-          <img src="/logo.png" alt="Nembo ya shule" className="sidebar-logo" />
+          <img src="/shulehub-logo.jpg" alt="Nembo ya shule" className="sidebar-logo" />
           <span className="sidebar-school-kicker">{t("officialSite")}</span>
           <h2>{schoolName}</h2>
           <p>{school?.education_level || t('school')}</p>

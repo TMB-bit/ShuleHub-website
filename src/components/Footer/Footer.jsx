@@ -22,7 +22,7 @@ export default function Footer() {
       <div className="footer-main">
         <div className="footer-container">
           <div className="footer-brand">
-            <img src="/logo.png" alt={'Nembo ya '+schoolName} className="footer-logo" />
+            <img src="/shulehub-logo.jpg" alt={'Nembo ya '+schoolName} className="footer-logo" />
             <div><h2>{schoolName}</h2><p className="footer-motto">{motto}</p></div>
             <p className="footer-description">{t("officialDescription")}</p>
           </div>

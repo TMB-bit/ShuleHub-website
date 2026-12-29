@@ -22,7 +22,7 @@ export default function Navbar({ toggleSidebar, showMenu = true }) {
       <div className="navbar-left">
         {showMenu && <button className="menu-btn" type="button" onClick={toggleSidebar} aria-label={t("openMenu")}><span /><span /><span /></button>}
         <a className="navbar-brand" href="/" aria-label={schoolName + ' - ' + t('home')}>
-          <img src="/logo.png" alt="" className="navbar-logo" />
+          <img src="/shulehub-logo.jpg" alt="" className="navbar-logo" />
           <span className="navbar-title">{schoolName}</span>
         </a>
       </div>

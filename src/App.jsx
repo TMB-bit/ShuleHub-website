@@ -127,11 +127,11 @@ function AppContent() {
     setMetaTag('property', 'og:description', description);
     setMetaTag('property', 'og:url', canonical);
     setMetaTag('property', 'og:locale', language === 'en' ? 'en_GB' : 'sw_TZ');
-    setMetaTag('property', 'og:image', `${SITE_URL}/logo.png`);
+    setMetaTag('property', 'og:image', `${SITE_URL}/shulehub-logo.jpg`);
     setMetaTag('name', 'twitter:card', 'summary');
     setMetaTag('name', 'twitter:title', title);
     setMetaTag('name', 'twitter:description', description);
-    setMetaTag('name', 'twitter:image', `${SITE_URL}/logo.png`);
+    setMetaTag('name', 'twitter:image', `${SITE_URL}/shulehub-logo.jpg`);
 
     let canonicalLink = document.head.querySelector('link[rel="canonical"]');
     if (!canonicalLink) {
@@ -202,7 +202,7 @@ function App() {
   if (loading) {
     return (
       <div className="intro-screen">
-        <img src="/logo.png" alt="Logo" className="logo-loading" />
+        <img src="/shulehub-logo.jpg" alt="Logo" className="logo-loading" />
         <div className="loading-bar-container">
           <div className="loading-bar"></div>
         </div>
