@@ -1,159 +1,123 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { supabase } from '../../lib/supabase';
-import { useLanguage } from '../../i18n/LanguageContext';
+import { useState } from 'react'
+import { supabase } from '../../lib/supabase'
+import { useSchoolSite } from '../../context/SchoolSiteContext'
+import { useLanguage } from '../../i18n/LanguageContext'
+import './Results.css'
 
-const OPTIONS = {
-  TERMINAL: [
-    { value: 'june', label: 'Terminal', desc: 'Matokeo ya mwezi Juni', flag: 'june_published' },
-    { value: 'fullterminal', label: 'Full Terminal', desc: 'Matokeo kamili yenye wastani wa madaraja', flag: 'both' }
-  ],
-  ANNUAL: [
-    { value: 'december', label: 'Annual', desc: 'Matokeo ya mwezi Desemba', flag: 'december_published' },
-    { value: 'fullannual', label: 'Full Annual', desc: 'Matokeo kamili yenye wastani wa madaraja', flag: 'both' }
-  ],
-  MIDTERM: [{ value: 'march', label: 'Midterm', desc: 'Matokeo ya mwezi Machi', flag: 'march_published' }],
-  MIDANNUAL: [{ value: 'october', label: 'Midannual', desc: 'Matokeo ya mwezi Oktoba', flag: 'october_published' }]
-};
+type ResultRow = {
+  school_id: string
+  school_name: string
+  student_name: string
+  exam_title: string
+  exam_type: string
+  exam_date: string | null
+  subject_name: string
+  marks: number
+  max_marks: number
+  grade: string | null
+}
 
-const KNOWN_TYPES = ['terminal', 'midterm', 'march', 'june', 'fullterminal', 'october', 'december', 'fullannual']; // Annual na Midannual pia zinaweza kuwa uploads za results_school
+export default function SchoolResults() {
+  const { language } = useLanguage()
+  const { school, loading: schoolLoading, error: schoolError } = useSchoolSite()
+  const tr = (sw: string, en: string) => language === 'en' ? en : sw
+  const [studentNumber, setStudentNumber] = useState('')
+  const [rows, setRows] = useState<ResultRow[]>([])
+  const [searched, setSearched] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
-function SchoolResults() {
-  const { language } = useLanguage();
-  const tr = (sw, en) => language === 'en' ? en : sw;
-  const navigate = useNavigate();
-  const [rows, setRows] = useState({ terminal: [], annual: [], custom: [] });
-  const [period, setPeriod] = useState('');
-  const [examType, setExamType] = useState('');
-  const [customExamType, setCustomExamType] = useState('');
-  const [showOtherExam, setShowOtherExam] = useState(false);
-  const [form, setForm] = useState('Form 1');
-  const [year, setYear] = useState('');
-  const [searchType, setSearchType] = useState('list');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [searching, setSearching] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
-
-  useEffect(() => {
-    let alive = true;
-    Promise.all([
-      supabase.from('student_terminal_results').select('form,year,march_published,june_published'),
-      supabase.from('student_annual_results').select('form,year,october_published,december_published'),
-      supabase.from('results_school').select('exam_type,form,year')
-    ]).then(([t, a, c]) => {
-      if (!alive) return;
-      if (t.error || a.error || c.error) setErrorMsg(tr("Imeshindikana kupakia matokeo yaliyotangazwa. Tafadhali jaribu tena.", "Unable to load published results. Please try again."));
-      else setRows({ terminal: t.data || [], annual: a.data || [], custom: c.data || [] });
-      setLoading(false);
-    });
-    return () => { alive = false; };
-  }, []);
-
-  const terminalPeriod = period === 'TERMINAL' || period === 'MIDTERM';
-  const source = terminalPeriod ? rows.terminal : rows.annual;
-  const options = period ? OPTIONS[period].filter(o => source.some(r => o.flag === 'both'
-    ? (terminalPeriod ? r.march_published && r.june_published : r.october_published && r.december_published)
-    : r[o.flag])) : [];
-  const selected = [...OPTIONS.TERMINAL, ...OPTIONS.ANNUAL].find(o => o.value === examType);
-  const customTypes = useMemo(() => [...new Set(rows.custom
-    .filter(r => r.exam_type && !KNOWN_TYPES.includes(String(r.exam_type).trim().toLowerCase()))
-    .map(r => String(r.exam_type).trim()))].sort((a, b) => a.localeCompare(b)), [rows.custom]);
-  const customRows = rows.custom.filter(r => String(r.exam_type || '').trim().toLowerCase() === customExamType.toLowerCase());
-  const years = useMemo(() => {
-    if (customExamType) return [...new Set(customRows.filter(r => r.form === form).map(r => String(r.year)))].sort().reverse();
-    return selected ? [...new Set(source.filter(r => {
-      const published = selected.flag === 'both'
-        ? (period === 'TERMINAL' ? r.march_published && r.june_published : r.october_published && r.december_published)
-        : r[selected.flag];
-      return published && r.form === form;
-    }).map(r => String(r.year)))].sort().reverse() : [];
-  }, [source, selected, period, form, customExamType, customRows]);
-
-  useEffect(() => {
-    if (years.length && !years.includes(String(year))) setYear(years[0]);
-    else if (!years.length) setYear('');
-  }, [examType, customExamType, form, period, years.join('|')]);
-
-  const backToPeriod = () => { setPeriod(''); setExamType(''); setCustomExamType(''); setShowOtherExam(false); setErrorMsg(''); };
-
-  const handleSearch = async e => {
-    e.preventDefault();
-    if (!year || (!selected && !customExamType)) return;
-    if (searchType === 'number' && !searchQuery.trim()) {
-      setErrorMsg(tr("Tafadhali weka namba au jina la mwanafunzi.", "Please enter a student number or name."));
-      return;
+  async function search(event: React.FormEvent) {
+    event.preventDefault()
+    const number = studentNumber.trim()
+    if (!number) {
+      setError(tr('Weka namba ya mwanafunzi.', 'Enter the student number.'))
+      return
     }
-    setSearching(true);
-    setErrorMsg('');
-    let q;
-    if (customExamType) {
-      q = supabase.from('results_school').select('id').eq('exam_type', customExamType).eq('form', form).eq('year', year);
-    } else {
-      const terminal = terminalPeriod;
-      q = supabase.from(terminal ? 'student_terminal_results' : 'student_annual_results')
-        .select('id').eq('form', form).eq('year', year);
-      if (selected.flag === 'both') q = terminal
-        ? q.eq('march_published', true).eq('june_published', true)
-        : q.eq('october_published', true).eq('december_published', true);
-      else q = q.eq(selected.flag, true);
+    if (!school) {
+      setError(schoolError || tr('Tovuti hii haijaunganishwa na shule.', 'This website is not linked to a school.'))
+      return
     }
-    const { data, error } = await q.limit(1);
-    setSearching(false);
-    if (error || !data?.length) {
-      setErrorMsg(tr("Hakuna matokeo yaliyopatikana kwa chaguo uliloweka.", "No results matched your selection."));
-      return;
+    setLoading(true)
+    setError('')
+    setSearched(false)
+    setRows([])
+    try {
+      const { data, error: requestError } = await supabase.rpc('lookup_public_school_result', {
+        p_hostname: window.location.hostname,
+        p_student_number: number,
+      })
+      if (requestError) throw requestError
+      const result = (Array.isArray(data) ? data : []) as ResultRow[]
+      const tenantRows = result.filter(item => item.school_id === school.school_id)
+      setRows(tenantRows)
+      setSearched(true)
+      if (!tenantRows.length) setError(tr('Hakuna matokeo yaliyotangazwa yaliyopatikana kwa namba hii.', 'No published results were found for this student number.'))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : tr('Imeshindikana kutafuta matokeo.', 'Unable to search results.'))
+    } finally {
+      setLoading(false)
     }
-    const formSlug = form.toLowerCase().replace(/\s+/g, '');
-    const typeSlug = customExamType
-      ? `x${encodeURIComponent(customExamType).replace(/-/g, '%2D')}`
-      : examType;
-    navigate(`/matokeo/shule/view/${year}${typeSlug}-${formSlug}`, { state: { searchType, searchQuery: searchQuery.trim() } });
-  };
-
-  if (loading) return <div className="result-form-container"><h2>Matokeo ya Shule</h2><p>{tr("Inakagua matokeo yaliyotangazwa...", "Checking published results...")}</p></div>;
-
-  if (!period && !customExamType && !showOtherExam) {
-    const hasTerminal = rows.terminal.some(r => r.march_published || r.june_published);
-    const hasAnnual = rows.annual.some(r => r.october_published || r.december_published);
-    return <div className="result-form-container">
-      <h2>Matokeo ya Shule</h2><p className="desc">{tr("Chagua kundi la matokeo unayotaka kuona.", "Choose the category of results you want to view.")}</p>
-      <div className="category-grid">
-        {rows.terminal.some(r => r.march_published) && <button type="button" className="category-card" onClick={() => { setPeriod('MIDTERM'); setExamType('march'); }}><span className="icon">📄</span><h2>Midterm</h2><p>{tr("Matokeo ya mwezi Machi.", "March examination results.")}</p></button>}
-        {hasTerminal && <button type="button" className="category-card" onClick={() => setPeriod('TERMINAL')}><span className="icon">📘</span><h2>Terminal</h2><p>Terminal na Full Terminal.</p></button>}
-        {rows.annual.some(r => r.october_published) && <button type="button" className="category-card" onClick={() => { setPeriod('MIDANNUAL'); setExamType('october'); }}><span className="icon">📄</span><h2>Midannual</h2><p>{tr("Matokeo ya mwezi Oktoba.", "October examination results.")}</p></button>}
-        {hasAnnual && <button type="button" className="category-card" onClick={() => setPeriod('ANNUAL')}><span className="icon">📗</span><h2>Annual</h2><p>Annual na Full Annual.</p></button>}
-        {customTypes.length > 0 && <button type="button" className="category-card" onClick={() => setShowOtherExam(true)}><span className="icon">📚</span><h2>Other Exam</h2><p>{tr("Mitihani mingine iliyotumwa.", "Other uploaded examinations.")}</p></button>}
-      </div>
-      {!hasTerminal && !hasAnnual && !customTypes.length && <p className="empty-msg">{tr("Kwa sasa hakuna matokeo ya shule yaliyotangazwa.", "No school results have been published yet.")}</p>}
-      {errorMsg && <p className="error-msg">{errorMsg}</p>}
-    </div>;
   }
 
-  if (period && !examType && !customExamType) return <div className="result-form-container">
-    <button type="button" className="back-btn" onClick={backToPeriod}>{tr("← Rudi kwenye makundi", "← Back to categories")}</button>
-    <h2>{period === 'TERMINAL' ? tr("Matokeo ya Terminal", "Terminal Results") : period === 'ANNUAL' ? tr("Matokeo ya Annual", "Annual Results") : period === 'MIDTERM' ? tr("Matokeo ya Midterm", "Midterm Results") : tr("Matokeo ya Midannual", "Midannual Results")}</h2>
-    <div className="category-grid">{options.map(o => <button type="button" className="category-card" key={o.value} onClick={() => { setExamType(o.value); setErrorMsg(''); }}><span className="icon">{o.flag === 'both' ? '📊' : '📄'}</span><h2>{o.label}</h2><p>{tr(o.desc, o.value === 'march' ? 'March examination results.' : o.value === 'october' ? 'October examination results.' : o.value === 'june' ? 'June examination results.' : o.value === 'december' ? 'December examination results.' : 'Complete results with grade averages.')}</p></button>)}</div>
-    {!options.length && <p className="empty-msg">{tr("Hakuna matokeo yaliyotangazwa katika kundi hili.", "No results have been published in this category.")}</p>}
-  </div>;
+  const grouped = rows.reduce<Record<string, ResultRow[]>>((result, row) => {
+    const key = row.exam_title + '|' + (row.exam_date || '')
+    if (!result[key]) result[key] = []
+    result[key].push(row)
+    return result
+  }, {})
 
-  if (showOtherExam && !customExamType) return <div className="result-form-container"><button type="button" className="back-btn" onClick={backToPeriod}>{tr("← Rudi kwenye makundi", "← Back to categories")}</button><h2>Other Exam</h2><div className="category-grid">{customTypes.map(type => <button type="button" className="category-card" key={type} onClick={() => { setCustomExamType(type); setErrorMsg(''); }}><span className="icon">📄</span><h2>{type}</h2><p>{tr("Matokeo yaliyotumwa.", "Published results.")}</p></button>)}</div></div>;
-
-  const selectedLabel = customExamType || selected?.label || '';
-  return <div className="result-form-container">
-    <button type="button" className="back-btn" onClick={() => { if (customExamType) { setCustomExamType(''); setShowOtherExam(true); } else if (period === 'MIDTERM' || period === 'MIDANNUAL') { setPeriod(''); setExamType(''); } else { setExamType(''); setCustomExamType(''); } setErrorMsg(''); }}>{tr("← Rudi kwenye aina za matokeo", "← Back to result types")}</button>
-    <h2>{selectedLabel} — Matokeo ya Shule</h2>
-    <form onSubmit={handleSearch} className="result-form">
-      <div className="form-group"><label>{tr("Kidato:", "Form:")}</label><select value={form} onChange={e => setForm(e.target.value)}>{['Form 1','Form 2','Form 3','Form 4'].map(v => <option key={v}>{v}</option>)}</select></div>
-      <div className="form-group"><label>{tr("Mwaka:", "Year:")}</label><select value={year} onChange={e => setYear(e.target.value)} required>{years.length ? years.map(y => <option key={y}>{y}</option>) : <option value="">{tr("Hakuna matokeo yaliyotumwa", "No results uploaded")}</option>}</select></div>
-      <div className="form-group"><label>{tr("Namna ya Kutafuta:", "Search method:")}</label><div className="radio-group">
-        <label><input type="radio" value="list" checked={searchType === 'list'} onChange={() => setSearchType('list')} /> Orodha ya Wote</label>
-        <label><input type="radio" value="number" checked={searchType === 'number'} onChange={() => setSearchType('number')} /> Kwa Namba au Jina</label>
-      </div></div>
-      <div className="form-group"><label>{tr("Namba au Jina (Si lazima kama ni Orodha):", "Number or Name (optional for full list):")}</label><input type="text" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder={tr("Mfano: S.3375/001 au Jina", "Example: S.3375/001 or Name")} /></div>
-      {errorMsg && <p className="error-msg">{errorMsg}</p>}
-      <button type="submit" className="search-btn" disabled={searching || !years.length}>{searching ? tr("Inachunguza...", "Searching...") : tr("Tafuta Matokeo", "Search Results")}</button>
-    </form>
-  </div>;
+  return (
+    <main className="results-container">
+      <header className="results-header-info" style={{ marginBottom: 20, background: '#002b5e', color: 'white', padding: 20, borderRadius: 14 }}>
+        <p className="text-xs font-bold uppercase tracking-widest">{tr('MATOKEO YALIYOTANGAZWA', 'PUBLISHED RESULTS')}</p>
+        <h1>{school?.school_name || 'ShuleHub'}</h1>
+        <p>{tr('Tafuta matokeo yaliyothibitishwa na kuchapishwa na shule.', 'Search results verified and published by the school.')}</p>
+      </header>
+      {schoolLoading ? <p>{tr('Inapakia taarifa za shule…', 'Loading school information…')}</p>
+        : !school ? <div className="error-msg" role="alert">{schoolError || tr('Tovuti hii haijaunganishwa na shule.', 'This website is not linked to a school.')}</div>
+        : <>
+          <form onSubmit={search} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'end' }}>
+            <label style={{ flex: '1 1 260px' }}>
+              {tr('Namba ya mwanafunzi', 'Student number')}
+              <input value={studentNumber} onChange={event => setStudentNumber(event.target.value)} autoComplete="off" required
+                placeholder={tr('Weka namba uliyopewa na shule', 'Enter the student number provided by the school')}
+                style={{ display: 'block', width: '100%', marginTop: 8, padding: 12, border: '1px solid #cbd5e1', borderRadius: 10 }}/>
+            </label>
+            <button type="submit" disabled={loading} style={{ padding: '13px 22px', border: 0, borderRadius: 10, background: '#075bb5', color: 'white', fontWeight: 700, opacity: loading ? .6 : 1 }}>
+              {loading ? tr('Inatafuta…', 'Searching…') : tr('Tafuta matokeo', 'Search results')}
+            </button>
+          </form>
+          {error && <p className="error-msg" role="alert" style={{ marginTop: 16 }}>{error}</p>}
+          {searched && rows.length > 0 && <section style={{ marginTop: 24 }}>
+            <div style={{ marginBottom: 14 }}>
+              <h2 style={{ fontSize: 20, fontWeight: 800 }}>{rows[0].student_name}</h2>
+              <p style={{ color: '#64748b' }}>{rows.length} {tr('masomo yaliyotangazwa', 'published subjects')}</p>
+            </div>
+            <div style={{ display: 'grid', gap: 18 }}>
+              {Object.entries(grouped).map(([key, items]) => {
+                const [examTitle, examDate] = key.split('|')
+                const total = items.reduce((sum, item) => sum + Number(item.marks || 0), 0)
+                const max = items.reduce((sum, item) => sum + Number(item.max_marks || 0), 0)
+                return <article key={key} style={{ overflow: 'hidden', border: '1px solid #e2e8f0', borderRadius: 14, background: 'white' }}>
+                  <header style={{ padding: 16, background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
+                    <h3 style={{ fontWeight: 800 }}>{examTitle}</h3>
+                    <p style={{ color: '#64748b', fontSize: 13 }}>{examDate || tr('Tarehe haijawekwa', 'Date not specified')} · {items[0].exam_type}</p>
+                  </header>
+                  <div style={{ overflowX: 'auto' }}>
+                    <table style={{ width: '100%', minWidth: 460, textAlign: 'left', borderCollapse: 'collapse' }}>
+                      <thead><tr style={{ color: '#64748b', fontSize: 12, background: '#fff' }}><th style={{ padding: 12 }}>{tr('Somo', 'Subject')}</th><th style={{ padding: 12 }}>{tr('Alama', 'Marks')}</th><th style={{ padding: 12 }}>{tr('Daraja', 'Grade')}</th></tr></thead>
+                      <tbody>{items.map((item,index)=><tr key={index} style={{ borderTop: '1px solid #f1f5f9' }}><td style={{ padding: 12 }}>{item.subject_name}</td><td style={{ padding: 12 }}>{item.marks} / {item.max_marks}</td><td style={{ padding: 12, fontWeight: 800 }}>{item.grade || '—'}</td></tr>)}</tbody>
+                    </table>
+                  </div>
+                  <footer style={{ display: 'flex', justifyContent: 'space-between', padding: 14, background: '#f8fafc', fontWeight: 700 }}>
+                    <span>{tr('Jumla ya alama', 'Total marks')}</span><span>{total} / {max}</span>
+                  </footer>
+                </article>
+              })}
+            </div>
+          </section>}
+        </>}
+    </main>
+  )
 }
-export default SchoolResults;
