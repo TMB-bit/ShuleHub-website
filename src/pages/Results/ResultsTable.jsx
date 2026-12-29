@@ -135,7 +135,7 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
     <header className="necta-view-heading">
       <h1>{category === 'NECTA' ? 'NATIONAL EXAMINATIONS COUNCIL OF TANZANIA' : tr("SCHOOL EXAMINATION RESULTS", "MATOKEO YA MITIHANI YA SHULE")}</h1>
       <h2>{`${String(centreData?.exam_type || 'CSEE').toUpperCase()} ${centreData?.year || ''} EXAMINATION RESULTS`}</h2>
-      <p>{`${centreData?.school_number || school?.registration_number || '—'} ${centreData?.school_name || school?.school_name || 'ShuleHub'}`}</p>
+      <p>{`${school?.registration_number || '—'} ${school?.school_name || 'ShuleHub'}`}</p>
     </header>
 
     {showSummary && <section className="necta-division-summary">
