@@ -4,30 +4,17 @@ import { useSchoolSite } from '../../context/SchoolSiteContext'
 import { useLanguage } from '../../i18n/LanguageContext'
 import './Results.css'
 
-type ResultRow = {
-  school_id: string
-  school_name: string
-  student_name: string
-  exam_title: string
-  exam_type: string
-  exam_date: string | null
-  subject_name: string
-  marks: number
-  max_marks: number
-  grade: string | null
-}
-
 export default function SchoolResults() {
   const { language } = useLanguage()
   const { school, loading: schoolLoading, error: schoolError } = useSchoolSite()
-  const tr = (sw: string, en: string) => language === 'en' ? en : sw
+  const tr = (sw, en) => language === 'en' ? en : sw
   const [studentNumber, setStudentNumber] = useState('')
-  const [rows, setRows] = useState<ResultRow[]>([])
+  const [rows, setRows] = useState([])
   const [searched, setSearched] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
-  async function search(event: React.FormEvent) {
+  async function search(event) {
     event.preventDefault()
     const number = studentNumber.trim()
     if (!number) {
@@ -48,8 +35,7 @@ export default function SchoolResults() {
         p_student_number: number,
       })
       if (requestError) throw requestError
-      const result = (Array.isArray(data) ? data : []) as ResultRow[]
-      const tenantRows = result.filter(item => item.school_id === school.school_id)
+      const tenantRows = (Array.isArray(data) ? data : []).filter(item => item.school_id === school.school_id)
       setRows(tenantRows)
       setSearched(true)
       if (!tenantRows.length) setError(tr('Hakuna matokeo yaliyotangazwa yaliyopatikana kwa namba hii.', 'No published results were found for this student number.'))
@@ -60,7 +46,7 @@ export default function SchoolResults() {
     }
   }
 
-  const grouped = rows.reduce<Record<string, ResultRow[]>>((result, row) => {
+  const grouped = rows.reduce((result, row) => {
     const key = row.exam_title + '|' + (row.exam_date || '')
     if (!result[key]) result[key] = []
     result[key].push(row)
