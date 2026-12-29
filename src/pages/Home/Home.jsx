@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useSchoolSite } from '../../context/SchoolSiteContext';
+import { supabase } from '../../lib/supabase';
 import './Home.css';
 import { useLanguage } from '../../i18n/LanguageContext';
 
@@ -53,13 +54,38 @@ function Home() {
     contact_address: school.physical_address,
     logo_path: school.logo_path,
   } : null;
-  const announcements = [];
-  const events = [];
+  const [announcements, setAnnouncements] = useState([]);
+  const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!schoolLoading) setLoading(false);
-  }, [schoolLoading]);
+    let active = true;
+    if (schoolLoading) return () => { active = false; };
+    if (!school?.school_id) {
+      setAnnouncements([]);
+      setEvents([]);
+      setLoading(false);
+      return () => { active = false; };
+    }
+    const loadPublicSchoolContent = async () => {
+      setLoading(true);
+      const [announcementsResult, eventsResult] = await Promise.all([
+        supabase.from('announcements').select('id,title,title_en,content,content_en,attachment_url,created_at')
+          .eq('school_id', school.school_id).eq('is_published', true)
+          .order('created_at', { ascending: false }).limit(3),
+        supabase.from('events').select('id,title,title_en,description,description_en,event_date,image_url')
+          .eq('school_id', school.school_id).eq('is_published', true)
+          .gte('event_date', new Date().toISOString().slice(0,10))
+          .order('event_date', { ascending: true }).limit(3),
+      ]);
+      if (!active) return;
+      setAnnouncements(announcementsResult.error ? [] : announcementsResult.data || []);
+      setEvents(eventsResult.error ? [] : eventsResult.data || []);
+      setLoading(false);
+    };
+    void loadPublicSchoolContent();
+    return () => { active = false; };
+  }, [school?.school_id, schoolLoading]);
 
   if (loading) {
     return (
@@ -98,10 +124,10 @@ function Home() {
           </div>
         </div>
         <div className="hero-emblem" aria-hidden="true">
-          <div className="emblem-ring"><span>MWISHO WA<br />SHAMBA</span><strong>✦</strong><small>SECONDARY SCHOOL</small></div>
+          <div className="emblem-ring"><span>{settings?.school_name || 'ShuleHub'}</span><strong>✦</strong><small>{school?.education_level || tr('SHULE', 'SCHOOL')}</small></div>
           <span className="emblem-caption">{tr("ELIMU • NIDHAMU • UBORA", "EDUCATION • DISCIPLINE • EXCELLENCE")}</span>
         </div>
-        <div className="hero-bottom-line"><span>{tr("SHULE YA SEKONDARI", "SECONDARY SCHOOL")}</span><span>MOMBO · KOROGWE · TANGA</span></div>
+        <div className="hero-bottom-line"><span>{school?.education_level || tr("SHULE", "SCHOOL")}</span><span>{[school?.physical_address,school?.district,school?.region].filter(Boolean).join(' · ')}</span></div>
       </section>
 
       <section className="home-shortcuts" aria-label={tr("Huduma za haraka", "Quick links")}>
@@ -156,7 +182,7 @@ function Home() {
       </section>
 
       <section className="home-closing">
-        <div><span className="section-eyebrow">MWISHO WA SHAMBA SECONDARY SCHOOL</span><h2>{tr("Maarifa yanayofungua milango ya kesho.", "Knowledge that opens the doors to tomorrow.")}</h2></div>
+        <div><span className="section-eyebrow">{school?.school_name || 'ShuleHub'}</span><h2>{tr("Maarifa yanayofungua milango ya kesho.", "Knowledge that opens the doors to tomorrow.")}</h2></div>
         <a href="/kuhusu">{tr("Jifunze zaidi", "Learn more")} <span aria-hidden="true">→</span></a>
       </section>
     </main>
