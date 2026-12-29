@@ -1,6 +1,8 @@
 import { useLanguage } from '../../i18n/LanguageContext';
+import { useSchoolSite } from '../../context/SchoolSiteContext';
 function ResultsTable({ results, loading, category, searchType, centreData, resultMode, summaryReady = true }) {
   const { language } = useLanguage();
+  const { school } = useSchoolSite();
   const tr = (sw, en) => language === 'en' ? en : sw;
   if (loading) return <p className="loading-text">{tr("Inatafuta matokeo...", "Searching results...")}</p>;
   if (!results.length) return <p className="empty-msg">{tr("Hakuna matokeo yaliyopatikana.", "No results were found.")}</p>;
@@ -133,7 +135,7 @@ function ResultsTable({ results, loading, category, searchType, centreData, resu
     <header className="necta-view-heading">
       <h1>{category === 'NECTA' ? 'NATIONAL EXAMINATIONS COUNCIL OF TANZANIA' : tr("SCHOOL EXAMINATION RESULTS", "MATOKEO YA MITIHANI YA SHULE")}</h1>
       <h2>{`${String(centreData?.exam_type || 'CSEE').toUpperCase()} ${centreData?.year || ''} EXAMINATION RESULTS`}</h2>
-      <p>{`${centreData?.school_number || 'S3375'} MWISHO WA SHAMBA SECONDARY SCHOOL`}</p>
+      <p>{`${centreData?.school_number || school?.registration_number || '—'} ${centreData?.school_name || school?.school_name || 'ShuleHub'}`}</p>
     </header>
 
     {showSummary && <section className="necta-division-summary">
