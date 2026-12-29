@@ -1,4 +1,5 @@
 import { useSchoolSite } from '../../context/SchoolSiteContext';
+import { schoolLogoUrl } from '../../lib/supabase';
 import './Footer.css';
 import { useLanguage } from '../../i18n/LanguageContext';
 
@@ -15,6 +16,7 @@ export default function Footer() {
   const { t } = useLanguage();
   const { school } = useSchoolSite();
   const schoolName = school?.school_name || 'ShuleHub';
+  const logoUrl = schoolLogoUrl(school?.logo_path);
   const motto = school?.motto || '';
 
   return (
@@ -22,7 +24,7 @@ export default function Footer() {
       <div className="footer-main">
         <div className="footer-container">
           <div className="footer-brand">
-            <img src="/logo.png" alt={'Nembo ya '+schoolName} className="footer-logo" />
+            <img src={logoUrl} alt={'Nembo ya '+schoolName} className="footer-logo" />
             <div><h2>{schoolName}</h2><p className="footer-motto">{motto}</p></div>
             <p className="footer-description">{t("officialDescription")}</p>
           </div>
