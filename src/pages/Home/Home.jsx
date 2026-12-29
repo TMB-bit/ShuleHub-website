@@ -70,13 +70,12 @@ function Home() {
     const loadPublicSchoolContent = async () => {
       setLoading(true);
       const [announcementsResult, eventsResult] = await Promise.all([
-        supabase.from('announcements').select('id,title,title_en,content,content_en,attachment_url,created_at')
-          .eq('school_id', school.school_id).eq('is_published', true)
-          .order('created_at', { ascending: false }).limit(3),
-        supabase.from('events').select('id,title,title_en,description,description_en,event_date,image_url')
-          .eq('school_id', school.school_id).eq('is_published', true)
-          .gte('event_date', new Date().toISOString().slice(0,10))
-          .order('event_date', { ascending: true }).limit(3),
+        supabase.rpc('list_public_school_announcements', {
+          p_hostname: window.location.hostname, p_school_id: school.school_id,
+        }),
+        supabase.rpc('list_public_school_events', {
+          p_hostname: window.location.hostname, p_school_id: school.school_id,
+        }),
       ]);
       if (!active) return;
       setAnnouncements(announcementsResult.error ? [] : announcementsResult.data || []);
