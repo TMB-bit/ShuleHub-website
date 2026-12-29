@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { supabase } from '../../lib/supabase';
+import { useSchoolSite } from '../../context/SchoolSiteContext';
 import './Home.css';
 import { useLanguage } from '../../i18n/LanguageContext';
 
@@ -43,30 +43,23 @@ const MediaPreview = ({ url, title = 'Media', tr = (sw, en) => sw }) => {
 function Home() {
   const { language } = useLanguage();
   const tr = (sw, en) => language === 'en' ? en : sw;
-  const [settings, setSettings] = useState(null);
-  const [announcements, setAnnouncements] = useState([]);
-  const [events, setEvents] = useState([]);
-  const [loading, setLoading] = useState(true); // Skeleton state
+  const { school, loading: schoolLoading } = useSchoolSite();
+  const settings = school ? {
+    school_name: school.school_name,
+    motto: school.motto,
+    about_short: school.about,
+    contact_phone: school.contact_phone,
+    contact_email: school.contact_email,
+    contact_address: school.physical_address,
+    logo_path: school.logo_path,
+  } : null;
+  const announcements = [];
+  const events = [];
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const { data: settingsData } = await supabase.from('settings').select('*').limit(1).single();
-        if (settingsData) setSettings(settingsData);
-
-        const { data: annData } = await supabase.from('announcements').select('*').order('created_at', { ascending: false }).limit(3);
-        if (annData) setAnnouncements(annData);
-
-        const { data: evtData } = await supabase.from('events').select('*').order('event_date', { ascending: false }).limit(3);
-        if (evtData) setEvents(evtData);
-      } catch (error) {
-        console.log("Kosa la Supabase:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
-  }, []);
+    if (!schoolLoading) setLoading(false);
+  }, [schoolLoading]);
 
   if (loading) {
     return (
@@ -96,7 +89,7 @@ function Home() {
         <div className="hero-orb hero-orb-two" aria-hidden="true" />
         <div className="hero-copy">
           <span className="hero-kicker"><span className="kicker-dot" /> KARIBU SHULENI</span>
-          <h1>{settings?.school_name || 'Mwisho wa Shamba Secondary School'}</h1>
+          <h1>{settings?.school_name || 'ShuleHub'}</h1>
           <p className="hero-motto">{language === 'en' ? (settings?.motto_en || settings?.motto || 'Strive For Excellence') : (settings?.motto || 'Strive For Excellence')}</p>
           <p className="hero-description">{language === 'en' ? (settings?.about_short_en || settings?.about_short || 'We build knowledge, discipline and skills for a better future.') : (settings?.about_short || 'Tunajenga maarifa, nidhamu na ujuzi kwa ajili ya maisha bora ya baadaye.')}</p>
           <div className="hero-actions">
