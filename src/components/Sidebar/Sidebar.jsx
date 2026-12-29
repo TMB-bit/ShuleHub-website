@@ -2,6 +2,7 @@ import { NavLink } from 'react-router-dom';
 import './Sidebar.css';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { useSchoolSite } from '../../context/SchoolSiteContext';
+import { schoolLogoUrl } from '../../lib/supabase';
 
 const links = [
   { to: '/', key: 'home', icon: '⌂', end: true },
@@ -16,13 +17,14 @@ export default function Sidebar({ isOpen, toggleSidebar }) {
   const { t } = useLanguage();
   const { school } = useSchoolSite();
   const schoolName = school?.school_name || 'ShuleHub';
+  const logoUrl = schoolLogoUrl(school?.logo_path);
   return (
     <>
       {isOpen && <button className="sidebar-backdrop" aria-label={t("closeMenu")} onClick={toggleSidebar} />}
       <aside className={`sidebar ${isOpen ? 'open' : ''}`} aria-label="Menyu kuu">
         <div className="sidebar-header">
           <button className="close-btn" onClick={toggleSidebar} aria-label="Funga menyu">✕</button>
-          <img src="/shulehub-logo.jpg" alt="Nembo ya shule" className="sidebar-logo" />
+          <img src={logoUrl} alt={'Nembo ya '+schoolName} className="sidebar-logo" />
           <span className="sidebar-school-kicker">{t("officialSite")}</span>
           <h2>{schoolName}</h2>
           <p>{school?.education_level || t('school')}</p>

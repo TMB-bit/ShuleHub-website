@@ -2,12 +2,14 @@ import { useState, useEffect } from 'react';
 import './Navbar.css';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { useSchoolSite } from '../../context/SchoolSiteContext';
+import { schoolLogoUrl } from '../../lib/supabase';
 
 export default function Navbar({ toggleSidebar, showMenu = true }) {
   const [currentTime, setCurrentTime] = useState(new Date());
   const { language, setLanguage, t } = useLanguage();
   const { school } = useSchoolSite();
   const schoolName = school?.school_name || 'ShuleHub';
+  const logoUrl = schoolLogoUrl(school?.logo_path);
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
@@ -22,7 +24,7 @@ export default function Navbar({ toggleSidebar, showMenu = true }) {
       <div className="navbar-left">
         {showMenu && <button className="menu-btn" type="button" onClick={toggleSidebar} aria-label={t("openMenu")}><span /><span /><span /></button>}
         <a className="navbar-brand" href="/" aria-label={schoolName + ' - ' + t('home')}>
-          <img src="/shulehub-logo.jpg" alt="" className="navbar-logo" />
+          <img src={logoUrl} alt="" className="navbar-logo" />
           <span className="navbar-title">{schoolName}</span>
         </a>
       </div>
