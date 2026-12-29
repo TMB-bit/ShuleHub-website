@@ -13,10 +13,11 @@ import Sidebar from './components/Sidebar/Sidebar';
 import Navbar from './components/Navbar/Navbar';
 import Footer from './components/Footer/Footer';
 import { useLanguage } from './i18n/LanguageContext';
+import { useSchoolSite } from './context/SchoolSiteContext.jsx';
 
-const SITE_URL = 'https://www.mwiseco.us.ci';
-const DEFAULT_TITLE = 'Mwisho wa Shamba Secondary School | Shule ya Sekondari Mombo';
-const DEFAULT_DESCRIPTION = 'Tovuti rasmi ya Mwisho wa Shamba Secondary School, iliyopo Mombo, Wilaya ya Korogwe, Mkoa wa Tanga, Tanzania. NECTA Centre Number S3375.';
+const SITE_URL = typeof window !== 'undefined' ? window.location.origin : '';
+const DEFAULT_TITLE = 'ShuleHub | Tovuti rasmi ya shule';
+const DEFAULT_DESCRIPTION = 'Tovuti rasmi ya shule inayotumia ShuleHub. Taarifa za shule, walimu, maktaba na matokeo.';
 
 const PAGE_SEO = {
   '/': {
@@ -88,6 +89,8 @@ function setMetaTag(attribute, key, content) {
 function AppContent() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { language } = useLanguage();
+  const { school: resolvedSchool } = useSchoolSite();
+  const schoolName = resolvedSchool?.school_name || 'ShuleHub';
   const location = useLocation();
   const isStudentResultView = /^\/matokeo\/(necta|shule)\/view\//.test(location.pathname);
 
@@ -103,12 +106,13 @@ function AppContent() {
     );
 
     // Matokeo ya mwanafunzi ni taarifa binafsi; yasiorodheshwe kwenye injini za utafutaji.
+    const pageLabel = page?.title?.split('|')[0]?.trim() || (language === 'en' ? 'Official School Website' : 'Tovuti rasmi ya shule');
     const title = isStudentResultView
-      ? (language === 'en' ? 'Student Results | Mwisho wa Shamba Secondary School' : 'Matokeo ya Mwanafunzi | Mwisho wa Shamba Secondary School')
-      : (page?.title || DEFAULT_TITLE);
+      ? (language === 'en' ? `Student Results | ${schoolName}` : `Matokeo ya Mwanafunzi | ${schoolName}`)
+      : `${pageLabel.replace(/Mwisho wa Shamba Secondary School/gi, schoolName)} | ${schoolName}`;
     const description = isStudentResultView
-      ? (language === 'en' ? 'Student results are available through the school results page.' : 'Taarifa za matokeo zinafunguliwa kupitia ukurasa wa matokeo wa shule.')
-      : (page?.description || DEFAULT_DESCRIPTION);
+      ? (language === 'en' ? `Student results are available through ${schoolName}'s results page.` : `Taarifa za matokeo zinafunguliwa kupitia ukurasa wa matokeo wa ${schoolName}.`)
+      : (page?.description || DEFAULT_DESCRIPTION).replace(/Mwisho wa Shamba Secondary School/gi, schoolName);
     const robots = isStudentResultView
       ? 'noindex, nofollow'
       : (page?.robots || 'index, follow, max-image-preview:large');
