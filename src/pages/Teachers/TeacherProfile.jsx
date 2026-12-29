@@ -5,14 +5,12 @@ import { useSchoolSite } from '../../context/SchoolSiteContext'
 import { useLanguage } from '../../i18n/LanguageContext'
 import './Teachers.css'
 
-type PublicTeacher = { school_id: string; teacher_id: string; full_name: string; subjects: string[] }
-
-function setMeta(name: string, value: string) {
+function setMeta(name, value) {
   let element = document.head.querySelector(`meta[name="${name}"]`)
   if (!element) { element = document.createElement('meta'); element.setAttribute('name', name); document.head.appendChild(element) }
   element.setAttribute('content', value)
 }
-function setProperty(property: string, value: string) {
+function setProperty(property, value) {
   let element = document.head.querySelector(`meta[property="${property}"]`)
   if (!element) { element = document.createElement('meta'); element.setAttribute('property', property); document.head.appendChild(element) }
   element.setAttribute('content', value)
@@ -22,9 +20,9 @@ export default function TeacherProfile() {
   const { language } = useLanguage()
   const { school, loading: schoolLoading } = useSchoolSite()
   const { id } = useParams()
-  const [teacher, setTeacher] = useState<PublicTeacher | null>(null)
+  const [teacher, setTeacher] = useState(null)
   const [loading, setLoading] = useState(true)
-  const tr = (sw: string, en: string) => language === 'en' ? en : sw
+  const tr = (sw, en) => language === 'en' ? en : sw
 
   useEffect(() => {
     let active = true
@@ -35,7 +33,7 @@ export default function TeacherProfile() {
     const load = async () => {
       const { data, error } = await supabase.rpc('list_public_school_teachers', { p_hostname: window.location.hostname })
       if (!active) return
-      const rows = (Array.isArray(data) ? data : []) as PublicTeacher[]
+      const rows = Array.isArray(data) ? data : []
       setTeacher(error ? null : rows.find(item => item.school_id === school.school_id && item.teacher_id === id) || null)
       setLoading(false)
     }
@@ -68,11 +66,7 @@ export default function TeacherProfile() {
           <h1>{teacher.full_name}</h1>
           <p className="profile-role">{teacher.subjects.length ? teacher.subjects.join(' | ') : tr('Mwalimu', 'Teacher')}</p>
         </div>
-        <div className="profile-body">
-          <h3>{tr('Taarifa za mwalimu', 'Teacher information')}</h3>
-          <p>{tr('Mwalimu huyu anahusishwa na shule hii kupitia mgawanyo wa masomo na madarasa.', 'This teacher is associated with this school through teaching subject and class assignments.')}</p>
-          <p>{school?.school_name}</p>
-        </div>
+        <div className="profile-body"><h3>{tr('Taarifa za mwalimu', 'Teacher information')}</h3><p>{tr('Mwalimu huyu anahusishwa na shule hii kupitia mgawanyo wa masomo na madarasa.', 'This teacher is associated with this school through subject and class assignments.')}</p><p>{school?.school_name}</p></div>
       </div>
     </div>
   )
