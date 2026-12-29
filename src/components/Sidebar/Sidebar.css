@@ -1,0 +1,25 @@
+.sidebar{position:fixed;top:0;left:-270px;width:250px;height:100vh;height:100dvh;padding:0 15px;display:flex;flex-direction:column;overflow-y:auto;background:linear-gradient(165deg,#082b50 0%,#073b60 58%,#075b62 100%);color:#fff;transition:left .28s ease;z-index:1001;box-shadow:8px 0 30px rgba(5,27,48,.16)}
+.sidebar.open{left:0}
+.sidebar-header{position:relative;padding:25px 12px 22px;text-align:center;border-bottom:1px solid rgba(255,255,255,.13)}
+.sidebar-logo{display:block;width:76px;height:76px;margin:0 auto 11px;object-fit:contain;filter:drop-shadow(0 5px 9px rgba(0,0,0,.16))}
+.sidebar-school-kicker{display:block;margin-bottom:5px;color:#9ee1d4;font-size:.62rem;font-weight:800;letter-spacing:.2em}
+.sidebar-header h2{margin:0;color:#fff;font-size:1.02rem;line-height:1.3;font-weight:800}
+.sidebar-header p{margin:4px 0 0;color:rgba(255,255,255,.7);font-size:.78rem;letter-spacing:.04em}
+.close-btn{position:absolute;top:13px;right:8px;display:grid;place-items:center;width:32px;height:32px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font-size:17px;cursor:pointer}
+.close-btn:hover{background:rgba(255,255,255,.18)}
+.sidebar-menu-label{margin:23px 12px 9px;color:#91b8c8;font-size:.65rem;font-weight:800;letter-spacing:.16em}
+.sidebar-menu{display:flex;flex-direction:column;gap:6px;list-style:none;margin:0;padding:0}
+.sidebar-menu li a{display:flex;align-items:center;gap:13px;padding:12px 13px;border:1px solid transparent;border-radius:12px;color:rgba(255,255,255,.82);text-decoration:none;font-size:.88rem;font-weight:650;transition:background .18s ease,color .18s ease,border-color .18s ease}
+.sidebar-menu li a:hover{background:rgba(255,255,255,.09);color:#fff}
+.sidebar-menu li a.active{border-color:rgba(139,224,207,.18);background:linear-gradient(90deg,rgba(27,164,139,.28),rgba(255,255,255,.07));color:#fff;box-shadow:inset 3px 0 #f2ce69}
+.sidebar-link-icon{display:grid;place-items:center;flex:0 0 29px;width:29px;height:29px;border-radius:9px;background:rgba(255,255,255,.1);color:#b6e9df;font-size:1.15rem}
+.sidebar-menu li a.active .sidebar-link-icon{background:#159b88;color:#fff}
+.sidebar-link-arrow{margin-left:auto;color:rgba(255,255,255,.38);font-size:1.25rem}
+.sidebar-menu li a.active .sidebar-link-arrow{color:#f2ce69}
+.sidebar-footer{margin-top:auto;padding:20px 12px 22px;border-top:1px solid rgba(255,255,255,.13);text-align:center}
+.sidebar-footer-mark{color:#f2ce69;font-size:1.25rem}
+.sidebar-footer p{margin:6px 0;color:#e4f2f2;font-size:.78rem;font-weight:650}
+.sidebar-footer small{color:#91b8c8;font-size:.65rem;line-height:1.4}
+.sidebar-backdrop{position:fixed;inset:0;z-index:1000;border:0;background:rgba(4,20,34,.48);backdrop-filter:blur(2px)}
+@media(min-width:768px){.sidebar{left:0}.close-btn,.sidebar-backdrop{display:none}}
+@media(max-width:767px){.sidebar{width:min(290px,84vw);left:min(-310px,-90vw);padding-left:14px;padding-right:14px}.sidebar.open{left:0}}

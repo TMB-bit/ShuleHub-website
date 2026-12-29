@@ -1,0 +1,336 @@
+/* =========================================
+   RESULTS PAGE PROFESSIONAL UI
+   ========================================= */
+.results-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.results-container h1 {
+  color: #002b5e;
+  font-size: 2.2rem;
+  font-weight: 800;
+  border-bottom: 4px solid #ffd700;
+  padding-bottom: 10px;
+  display: inline-block;
+  margin-bottom: 30px;
+}
+
+.desc {
+  color: #555;
+  font-size: 1.1rem;
+  margin-bottom: 30px;
+}
+
+/* Kuchagua Category (NECTA au Shule) */
+.category-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+  margin-top: 30px;
+}
+
+.category-card {
+  background: white;
+  padding: 40px 20px;
+  border-radius: 16px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+  position: relative;
+  overflow: hidden;
+}
+
+.category-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 30px rgba(0, 43, 94, 0.15);
+  border-color: #002b5e;
+}
+
+.category-card .icon {
+  font-size: 3.5rem;
+  display: block;
+  margin-bottom: 15px;
+  transition: transform 0.3s ease;
+}
+
+.category-card:hover .icon {
+  transform: scale(1.1);
+}
+
+.category-card h2 {
+  color: #002b5e;
+  margin: 0 0 10px 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.category-card p {
+  color: #666;
+  margin: 0;
+}
+
+/* Fomu ya Utafutaji */
+.result-form-container {
+  background: white;
+  padding: 40px;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+  border-top: 5px solid #002b5e;
+}
+
+.result-form-container h2 {
+  color: #002b5e;
+  margin-top: 0;
+  margin-bottom: 25px;
+  font-size: 1.8rem;
+  font-weight: 800;
+}
+
+.result-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-group label {
+  font-weight: 700;
+  color: #333;
+  font-size: 0.95rem;
+}
+
+.form-group select, .form-group input[type="text"] {
+  padding: 14px;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  background-color: #f8fafc;
+}
+
+.form-group select:focus, .form-group input[type="text"]:focus {
+  outline: none;
+  border-color: #002b5e;
+  background-color: white;
+  box-shadow: 0 0 0 4px rgba(0, 43, 94, 0.1);
+}
+
+/* Radio Buttons */
+.radio-group {
+  display: flex;
+  gap: 25px;
+  margin-top: 5px;
+}
+
+.radio-group label {
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: #444;
+}
+
+.radio-group input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #002b5e; /* Rangi ya bluu inapochaguliwa */
+}
+
+/* Vitufe (Buttons) */
+.search-btn, .back-btn {
+  background: linear-gradient(135deg, #002b5e 0%, #004080 100%);
+  color: white;
+  padding: 15px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 10px rgba(0, 43, 94, 0.3);
+  margin-top: 10px;
+}
+
+.search-btn:hover, .back-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 43, 94, 0.4);
+  background: linear-gradient(135deg, #004080 0%, #002b5e 100%);
+}
+
+.search-btn:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.back-btn {
+  background: transparent;
+  color: #002b5e;
+  box-shadow: none;
+  padding: 10px 0;
+  font-size: 1rem;
+  display: inline-block;
+}
+
+.back-btn:hover {
+  background: transparent;
+  color: #ffd700; /* Hubadilika njano */
+  transform: translateX(-5px); /* Inasogea kushoto */
+}
+
+/* Jedwali la Matokeo */
+.results-table-wrapper {
+  margin-top: 30px;
+  background: white;
+  padding: 30px;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
+
+.results-table-wrapper h3 {
+  color: #002b5e;
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-top: 30px;
+  margin-bottom: 15px;
+  border-left: 4px solid #ffd700;
+  padding-left: 10px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+}
+
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  min-width: 600px;
+}
+
+.results-table th, .results-table td {
+  border: 1px solid #e2e8f0;
+  padding: 12px 15px;
+  text-align: center;
+}
+
+.results-table th {
+  background: #002b5e;
+  color: white;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  position: sticky;
+  top: 0;
+}
+
+.results-table tr:nth-child(even) {
+  background-color: #f8fafc; /* Rangi ya kijivu hafifu kwa mistari */
+}
+
+.results-table tr:hover {
+  background-color: #e0f2fe; /* Rangi ya bluu hafifu inapoguswa */
+}
+
+.summary-table th {
+  background-color: #004080;
+}
+
+.subjects-cell {
+  text-align: left !important;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+/* Overall Performance */
+.overall-performance {
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%) !important;
+  border: 1px solid #dee2e6 !important;
+  border-left: 6px solid #ffd700 !important;
+  border-radius: 12px !important;
+}
+
+/* Error Message */
+.error-msg {
+  background-color: #fef2f2;
+  color: #b91c1c;
+  padding: 15px;
+  border-radius: 8px;
+  border-left: 5px solid #b91c1c;
+  font-weight: 600;
+  margin-top: 15px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .category-grid { grid-template-columns: 1fr; }
+  .radio-group { flex-direction: column; gap: 15px; }
+  .result-form-container { padding: 25px; }
+  .results-table-wrapper { padding: 20px; }
+  .results-container h1 { font-size: 1.8rem; }
+}
+
+/* NECTA-style shared layout for School and NECTA result views */
+.necta-results-view{margin-top:22px;padding:24px;background:#add8e6;border-radius:0;box-shadow:none;color:#241b38;font-family:"Times New Roman",Times,serif}
+.necta-view-heading{margin:0 0 22px;padding:0;text-align:left}
+.necta-view-heading h1{display:block;margin:0 0 14px;padding:0;border:0;color:#6b087b;font-family:"Times New Roman",Times,serif;font-size:25px;font-weight:700}
+.necta-view-heading h2{margin:0 0 12px;color:#6b087b;font-family:"Times New Roman",Times,serif;font-size:17px;font-weight:700}
+.necta-view-heading p{margin:0;color:#6b087b;font-size:11px;font-weight:700}
+.necta-results-view h3{margin:18px 0 5px;padding:0;border:0;color:#6b087b;font-family:"Times New Roman",Times,serif;font-size:12px;font-weight:400}
+.necta-results-view .table-scroll{overflow-x:auto;border:0;border-radius:0}
+.necta-results-view .results-table{width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;font-family:"Times New Roman",Times,serif;font-size:10px}
+.necta-results-view .results-table th,.necta-results-view .results-table td{border:1px solid #57527d;padding:3px 2px;text-align:center;vertical-align:middle;font-weight:400;overflow-wrap:anywhere}
+.necta-results-view .results-table th{background:#f7f5df;color:#241b38;font-size:10px;text-transform:uppercase;letter-spacing:0;position:static}
+.necta-results-view .summary-table{margin:0 0 20px}
+.necta-results-view .necta-division-summary .summary-table th:first-child,.necta-results-view .necta-division-summary .summary-table td:first-child{width:18%;font-weight:700}
+.necta-results-view .necta-division-summary .summary-table th:not(:first-child),.necta-results-view .necta-division-summary .summary-table td:not(:first-child){width:16.4%;font-variant-numeric:tabular-nums}
+.necta-results-view .main-table th:nth-child(1),.necta-results-view .main-table td:nth-child(1){width:22%;text-align:left}
+.necta-results-view .main-table th:nth-child(2),.necta-results-view .main-table td:nth-child(2){width:6%}
+.necta-results-view .main-table th:nth-child(3),.necta-results-view .main-table td:nth-child(3){width:7%}
+.necta-results-view .main-table th:nth-child(4),.necta-results-view .main-table td:nth-child(4){width:7%}
+.necta-results-view .main-table th:nth-child(5),.necta-results-view .main-table td:nth-child(5){width:58%}
+.necta-results-view .main-table td{background:#fffde8;color:#241b38;font-size:9px}
+.necta-results-view .main-table tr:nth-child(even) td{background:#f8f5dc}
+.necta-results-view .main-table .candidate-number-name strong,.necta-results-view .main-table .candidate-number-name span{display:block;font-weight:400}
+.necta-results-view .main-table .candidate-number-name strong{white-space:nowrap;font-size:9px}
+.necta-results-view .main-table .candidate-number-name span{font-size:8px;text-transform:uppercase}
+.necta-results-view .main-table .subjects-cell{text-align:left!important;font-size:9px;line-height:1.25;overflow-wrap:anywhere}
+.necta-results-view .necta-overall-performance{margin-top:24px}
+.necta-results-view .necta-overall-performance .summary-table th{text-align:left;width:70%}
+.necta-results-view .necta-overall-performance .summary-table td{text-align:center;font-variant-numeric:tabular-nums}
+@media(max-width:768px){.necta-results-view{padding:10px}.necta-view-heading h1{font-size:20px}.necta-view-heading h2{font-size:14px}.necta-results-view .results-table{font-size:8px}.necta-results-view .results-table th,.necta-results-view .results-table td{padding:2px 1px}.necta-results-view .main-table th:nth-child(1),.necta-results-view .main-table td:nth-child(1){width:24%}.necta-results-view .main-table th:nth-child(5),.necta-results-view .main-table td:nth-child(5){width:54%}}
+
+/* Complete NECTA performance summary tables */
+.necta-results-view .performance-wide-table{min-width:760px;table-layout:fixed}
+.necta-results-view .performance-wide-table th,.necta-results-view .performance-wide-table td{font-size:8px;padding:4px 2px;text-align:center;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.necta-results-view .performance-wide-table th{font-weight:700}
+.necta-results-view .subjects-performance-table{min-width:900px}
+.necta-results-view .subjects-performance-table th:nth-child(1),.necta-results-view .subjects-performance-table td:nth-child(1){width:6%}
+.necta-results-view .subjects-performance-table th:nth-child(2),.necta-results-view .subjects-performance-table td:nth-child(2){width:23%;text-align:left}
+.necta-results-view .subjects-performance-table th:nth-child(3),.necta-results-view .subjects-performance-table td:nth-child(3),
+.necta-results-view .subjects-performance-table th:nth-child(4),.necta-results-view .subjects-performance-table td:nth-child(4),
+.necta-results-view .subjects-performance-table th:nth-child(5),.necta-results-view .subjects-performance-table td:nth-child(5),
+.necta-results-view .subjects-performance-table th:nth-child(6),.necta-results-view .subjects-performance-table td:nth-child(6),
+.necta-results-view .subjects-performance-table th:nth-child(7),.necta-results-view .subjects-performance-table td:nth-child(7),
+.necta-results-view .subjects-performance-table th:nth-child(8),.necta-results-view .subjects-performance-table td:nth-child(8){width:7%}
+.necta-results-view .subjects-performance-table th:nth-child(9),.necta-results-view .subjects-performance-table td:nth-child(9){width:8%}
+.necta-results-view .subjects-performance-table th:nth-child(10),.necta-results-view .subjects-performance-table td:nth-child(10){width:21%;text-align:left}
+.necta-results-view .necta-overall-performance{page-break-inside:avoid;break-inside:avoid}
+@media print{.necta-results-view .performance-wide-table,.necta-results-view .subjects-performance-table{min-width:0}.necta-results-view .necta-overall-performance{page-break-before:always;break-before:page}}

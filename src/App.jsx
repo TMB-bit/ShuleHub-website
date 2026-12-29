@@ -1,103 +1,216 @@
-import React, { useEffect, useState } from 'react';
-import { supabase } from './lib/supabase';
+import { useState, useEffect } from 'react';
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import './App.css';
+import Home from './pages/Home/Home';
+import About from './pages/About/About';
+import Teachers from './pages/Teachers/Teachers';
+import TeacherProfile from './pages/Teachers/TeacherProfile';
+import Library from './pages/Library/Library';
+import Contact from './pages/Contact/Contact';
+import Results from './pages/Results/Results';
+import ViewResults from './pages/Results/ViewResults';
+import Sidebar from './components/Sidebar/Sidebar';
+import Navbar from './components/Navbar/Navbar';
+import Footer from './components/Footer/Footer';
+import { useLanguage } from './i18n/LanguageContext';
 
-const host = window.location.hostname.toLowerCase();
-const firstLabel = host.split('.')[0] || '';
-const reserved = ['www', 'secretary', 'teacher'];
-const isSchoolSite = host.endsWith('.shulehub.us.ci') && host.split('.').length === 4 && !reserved.includes(firstLabel);
-const levelNames = { primary: 'Primary', secondary: 'Secondary / O-Level', advanced: 'Advanced / A-Level' };
+const SITE_URL = 'https://www.mwiseco.us.ci';
+const DEFAULT_TITLE = 'Mwisho wa Shamba Secondary School | Shule ya Sekondari Mombo';
+const DEFAULT_DESCRIPTION = 'Tovuti rasmi ya Mwisho wa Shamba Secondary School, iliyopo Mombo, Wilaya ya Korogwe, Mkoa wa Tanga, Tanzania. NECTA Centre Number S3375.';
 
-export default function App() {
-  const [school, setSchool] = useState(null);
-  const [levels, setLevels] = useState([]);
-  const [selectedLevel, setSelectedLevel] = useState('');
-  const [loading, setLoading] = useState(isSchoolSite);
-  const [error, setError] = useState('');
-  const initialLevel = window.location.pathname.split('/').filter(Boolean)[0] || '';
-  const [requestedLevel, setRequestedLevel] = useState(
-    ['primary', 'secondary', 'advanced'].includes(initialLevel) ? initialLevel : ''
-  );
+const PAGE_SEO = {
+  '/': {
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    robots: 'index, follow, max-image-preview:large',
+  },
+  '/kuhusu': {
+    title: 'Kuhusu Shule | Mwisho wa Shamba Secondary School',
+    description: 'Fahamu historia, uongozi, dira na taarifa muhimu kuhusu Mwisho wa Shamba Secondary School, Mombo, Korogwe, Tanga.',
+  },
+  '/walimu': {
+    title: 'Majina na Wasifu wa Walimu | Mwisho wa Shamba Secondary School',
+    description: 'Tafuta majina ya walimu wa Mwisho wa Shamba Secondary School, Mombo, Korogwe. Soma wasifu, nafasi na masomo wanayofundisha.',
+  },
+  '/maktaba': {
+    title: 'Maktaba ya Masomo na Mitihani | Mwisho wa Shamba Secondary School',
+    description: 'Pata notes, past papers, video na nyenzo za kujifunzia kutoka maktaba ya Mwisho wa Shamba Secondary School.',
+  },
+  '/mawasiliano': {
+    title: 'Mawasiliano | Mwisho wa Shamba Secondary School',
+    description: 'Wasiliana na Mwisho wa Shamba Secondary School, Mombo, Korogwe, Tanga kwa maulizo na taarifa za shule.',
+  },
+  '/matokeo': {
+    title: 'Matokeo ya Kidato cha Pili na Nne | NECTA na Shule - Mwisho wa Shamba',
+    description: 'Tafuta matokeo ya Kidato cha Pili (FTNA), Kidato cha Nne (CSEE), na mitihani ya ndani ya Mwisho wa Shamba Secondary School, Mombo, Korogwe.',
+  },
+};
+
+
+const PAGE_SEO_EN = {
+  '/': {
+    title: 'Mwisho wa Shamba Secondary School | Official School Website',
+    description: 'Official website of Mwisho wa Shamba Secondary School in Mombo, Korogwe, Tanga, Tanzania. NECTA Centre Number S3375.',
+    robots: 'index, follow, max-image-preview:large',
+  },
+  '/kuhusu': {
+    title: 'About the School | Mwisho wa Shamba Secondary School',
+    description: 'Learn about the history, leadership, vision and key information of Mwisho wa Shamba Secondary School in Mombo, Korogwe, Tanga.',
+  },
+  '/walimu': {
+    title: 'Teachers and Staff | Mwisho wa Shamba Secondary School',
+    description: 'Meet the teachers of Mwisho wa Shamba Secondary School in Mombo, Korogwe, Tanga.',
+  },
+  '/maktaba': {
+    title: 'Learning Resources and Past Papers | Mwisho wa Shamba Secondary School',
+    description: 'Access notes, past papers, videos and learning resources from Mwisho wa Shamba Secondary School.',
+  },
+  '/mawasiliano': {
+    title: 'Contact the School | Mwisho wa Shamba Secondary School',
+    description: 'Contact Mwisho wa Shamba Secondary School in Mombo, Korogwe, Tanga, Tanzania.',
+  },
+  '/matokeo': {
+    title: 'Examination Results | NECTA and School Results | Mwisho wa Shamba',
+    description: 'Find Form Two (FTNA), Form Four (CSEE) and internal school examination results from Mwisho wa Shamba Secondary School.',
+  },
+};
+
+function setMetaTag(attribute, key, content) {
+  let element = document.head.querySelector(`meta[${attribute}="${key}"]`);
+  if (!element) {
+    element = document.createElement('meta');
+    element.setAttribute(attribute, key);
+    document.head.appendChild(element);
+  }
+  element.setAttribute('content', content);
+}
+
+function AppContent() {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { language } = useLanguage();
+  const location = useLocation();
+  const isStudentResultView = /^\/matokeo\/(necta|shule)\/view\//.test(location.pathname);
 
   useEffect(() => {
-    let active = true;
-    if (!isSchoolSite) return () => { active = false; };
-    if (!supabase) {
-      setError('Taarifa za mfumo hazijakamilika. Tafadhali wasiliana na ShuleHub.');
-      setLoading(false);
-      return () => { active = false; };
-    }
+    const path = location.pathname.replace(/\/$/, '') || '/';
+    const page = (language === 'en' ? PAGE_SEO_EN[path] : PAGE_SEO[path]) || (
+      /^\/walimu\/[^/]+$/.test(path)
+        ? {
+            title: language === 'en' ? 'Teacher Profile | Mwisho wa Shamba Secondary School' : 'Wasifu wa Mwalimu | Mwisho wa Shamba Secondary School',
+            description: language === 'en' ? 'Teacher information from Mwisho wa Shamba Secondary School, Mombo, Korogwe, Tanga.' : 'Taarifa za mwalimu wa Mwisho wa Shamba Secondary School, Mombo, Korogwe, Tanga.',
+          }
+        : null
+    );
 
-    supabase.rpc('resolve_public_school_site', { p_hostname: host })
-      .then(({ data, error: requestError }) => {
-        if (!active) return;
-        if (requestError) {
-          setError('Imeshindikana kuthibitisha tovuti hii kwa sasa.');
-          return;
-        }
-        const records = Array.isArray(data) ? data : data ? [data] : [];
-        if (!records.length) {
-          setError('Tovuti ya shule hii haijapatikana au haijachapishwa.');
-          return;
-        }
-        const first = records[0];
-        const available = [...new Set(records.map(item => item.education_level).filter(Boolean))];
-        setSchool(first);
-        setLevels(available);
-        const preferred = ['primary', 'secondary', 'advanced'].includes(requestedLevel)
-          ? requestedLevel
-          : '';
-        setSelectedLevel(preferred && available.includes(preferred) ? preferred : available[0] || '');
-      })
-      .catch(() => { if (active) setError('Imeshindikana kufungua taarifa za shule.'); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+    // Matokeo ya mwanafunzi ni taarifa binafsi; yasiorodheshwe kwenye injini za utafutaji.
+    const title = isStudentResultView
+      ? (language === 'en' ? 'Student Results | Mwisho wa Shamba Secondary School' : 'Matokeo ya Mwanafunzi | Mwisho wa Shamba Secondary School')
+      : (page?.title || DEFAULT_TITLE);
+    const description = isStudentResultView
+      ? (language === 'en' ? 'Student results are available through the school results page.' : 'Taarifa za matokeo zinafunguliwa kupitia ukurasa wa matokeo wa shule.')
+      : (page?.description || DEFAULT_DESCRIPTION);
+    const robots = isStudentResultView
+      ? 'noindex, nofollow'
+      : (page?.robots || 'index, follow, max-image-preview:large');
+    const canonical = `${SITE_URL}${path === '/' ? '/' : path}`;
+
+    document.title = title;
+    setMetaTag('name', 'description', description);
+    setMetaTag('name', 'robots', robots);
+    setMetaTag('property', 'og:type', 'website');
+    setMetaTag('property', 'og:site_name', 'Mwisho wa Shamba Secondary School');
+    setMetaTag('property', 'og:title', title);
+    setMetaTag('property', 'og:description', description);
+    setMetaTag('property', 'og:url', canonical);
+    setMetaTag('property', 'og:locale', language === 'en' ? 'en_GB' : 'sw_TZ');
+    setMetaTag('property', 'og:image', `${SITE_URL}/logo.png`);
+    setMetaTag('name', 'twitter:card', 'summary');
+    setMetaTag('name', 'twitter:title', title);
+    setMetaTag('name', 'twitter:description', description);
+    setMetaTag('name', 'twitter:image', `${SITE_URL}/logo.png`);
+
+    let canonicalLink = document.head.querySelector('link[rel="canonical"]');
+    if (!canonicalLink) {
+      canonicalLink = document.createElement('link');
+      canonicalLink.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonicalLink);
+    }
+    canonicalLink.setAttribute('href', canonical);
+
+    let structuredData = document.head.querySelector('script[data-page-seo="true"]');
+    if (isStudentResultView) {
+      structuredData?.remove();
+    } else {
+      if (!structuredData) {
+        structuredData = document.createElement('script');
+        structuredData.type = 'application/ld+json';
+        structuredData.setAttribute('data-page-seo', 'true');
+        document.head.appendChild(structuredData);
+      }
+      structuredData.textContent = JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: title,
+        description,
+        url: canonical,
+        inLanguage: language === 'en' ? 'en' : 'sw',
+        isPartOf: { '@type': 'WebSite', name: 'Mwisho wa Shamba Secondary School', url: `${SITE_URL}/` },
+      });
+    }
+  }, [location.pathname, isStudentResultView, language]);
+
+  const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
+
+  return (
+    <>
+      <a className="skip-link" href="#main-content">{language === 'en' ? 'Skip to main content' : 'Ruka kwenye maudhui makuu'}</a>
+      <Navbar toggleSidebar={toggleSidebar} showMenu={!isStudentResultView} />
+      {!isStudentResultView && <Sidebar isOpen={sidebarOpen} toggleSidebar={toggleSidebar} />}
+      <div className={`page-wrapper ${isStudentResultView ? 'results-view-mode' : ''}`}>
+        <div className="main-content" id="main-content" tabIndex="-1">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/kuhusu" element={<About />} />
+            <Route path="/walimu" element={<Teachers />} />
+            <Route path="/walimu/:id" element={<TeacherProfile />} />
+            <Route path="/maktaba" element={<Library />} />
+            <Route path="/mawasiliano" element={<Contact />} />
+            <Route path="/matokeo" element={<Results />} />
+            <Route path="/matokeo/necta/view/:examInfo" element={<ViewResults />} />
+            <Route path="/matokeo/shule/view/:examInfo" element={<ViewResults />} />
+          </Routes>
+        </div>
+        <Footer />
+      </div>
+    </>
+  );
+}
+
+function App() {
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const timer = setTimeout(() => setLoading(false), prefersReducedMotion ? 0 : 650);
+    return () => clearTimeout(timer);
   }, []);
 
-  if (isSchoolSite && loading) return <div className="site-state"><b>ShuleHub</b><p>Inafungua tovuti ya shule…</p></div>;
-  if (isSchoolSite && error) return <div className="site-state"><b>ShuleHub</b><h1>Tovuti haipatikani</h1><p>{error}</p><a href="https://shulehub.us.ci">Rudi ShuleHub</a></div>;
+  if (loading) {
+    return (
+      <div className="intro-screen">
+        <img src="/logo.png" alt="Logo" className="logo-loading" />
+        <div className="loading-bar-container">
+          <div className="loading-bar"></div>
+        </div>
+      </div>
+    );
+  }
 
-  const title = school?.school_name || (isSchoolSite ? firstLabel.replaceAll('-', ' ') : 'Karibu ShuleHub');
-  const currentLevelName = levelNames[selectedLevel] || selectedLevel;
-  return <div className="sh-website-home">
-    <nav><b>Shule<span>Hub</span></b><a href="https://shulehub.us.ci">ShuleHub</a></nav>
-    <main>
-      <small>TOVUTI RASMI YA SHULE</small>
-      <h1>{title}</h1>
-      {school?.motto && <p className="school-motto">“{school.motto}”</p>}
-      {school?.logo_path && <img className="school-logo" src={school.logo_path} alt={'Logo ya '+title}/>} 
-      {levels.length > 0 && <div className="school-levels" aria-label="Chagua ngazi ya elimu">
-        {levels.map(level => <button key={level} type="button" className={selectedLevel === level ? 'active' : ''} onClick={() => {
-          setSelectedLevel(level);
-          window.history.replaceState({}, '', '/' + level);
-        }}>{levelNames[level] || level}</button>)}
-      </div>}
-      <p>{currentLevelName ? `Karibu kwenye sehemu ya ${currentLevelName} ya shule.` : 'Mahali pa kupata taarifa za shule, walimu, taaluma, matokeo na matangazo.'}</p>
-      <section className="about-grid">
-        <article className="about-card"><h2>Kuhusu shule</h2><p>{school?.about || 'Taarifa za historia ya shule zitawekwa hapa.'}</p>{school?.founded_year && <small>Ilianzishwa mwaka {school.founded_year}</small>}{school?.registration_number && <small>Namba ya usajili: {school.registration_number}</small>}{school?.headteacher_name && <small>Mkuu wa shule: {school.headteacher_name}</small>}</article>
-        <article className="about-card"><h2>Dira ya shule</h2><p>{school?.vision || 'Dira ya shule itaonekana hapa.'}</p></article>
-        <article className="about-card"><h2>Dhamira ya shule</h2><p>{school?.mission || 'Dhamira ya shule itaonekana hapa.'}</p></article>
-      </section>
-      <section className="school-contact">
-        <article><h2>Mawasiliano ya shule</h2>
-          {school?.contact_email && <p><b>Email:</b> <a href={'mailto:'+school.contact_email}>{school.contact_email}</a></p>}
-          {school?.contact_phone && <p><b>Simu:</b> <a href={'tel:'+school.contact_phone}>{school.contact_phone}</a></p>}
-          {school?.whatsapp_phone && <p><b>WhatsApp:</b> <a href={'https://wa.me/'+school.whatsapp_phone.replace(/[^0-9]/g,'')} target="_blank" rel="noreferrer">{school.whatsapp_phone}</a></p>}
-          {(school?.physical_address || school?.district || school?.region) && <p><b>Anuani:</b> {[school?.physical_address,school?.district,school?.region].filter(Boolean).join(', ')}</p>}
-          {school?.postal_address && <p><b>S.L.P:</b> {school.postal_address}</p>}
-        </article>
-        <article><h2>Tovuti na mitandao</h2>
-          {school?.website_url && <p><a href={school.website_url} target="_blank" rel="noreferrer">Tovuti rasmi</a></p>}
-          {school?.facebook_url && <p><a href={school.facebook_url} target="_blank" rel="noreferrer">Facebook</a></p>}
-          {school?.instagram_url && <p><a href={school.instagram_url} target="_blank" rel="noreferrer">Instagram</a></p>}
-          {school?.youtube_url && <p><a href={school.youtube_url} target="_blank" rel="noreferrer">YouTube</a></p>}
-          {!school?.website_url && !school?.facebook_url && !school?.instagram_url && !school?.youtube_url && <p>Mitandao ya kijamii ya shule itaonekana hapa.</p>}
-        </article>
-      </section>
-      <section className="school-more">
-        <article><h2>Walimu na taaluma</h2><p>{currentLevelName ? `Taarifa za walimu na masomo ya ${currentLevelName}.` : 'Ngazi ya elimu, masomo na taarifa za walimu.'}</p></article>
-        <article><h2>Matokeo na matangazo</h2><p>{currentLevelName ? `Matokeo, ratiba na matangazo ya ${currentLevelName}.` : 'Matokeo, ratiba na taarifa muhimu.'}</p></article>
-      </section>
-    </main>
-    <footer>Imewezeshwa na ShuleHub · Ngazi zote za shule kwenye anwani moja</footer>
-  </div>;
+  return (
+    <Router>
+      <AppContent />
+    </Router>
+  );
 }
+
+export default App;

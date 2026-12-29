@@ -1,6 +1,45 @@
-import React from 'react';import{createRoot}from'react-dom/client';import App from './App.jsx';import './style.css';createRoot(document.getElementById('root')).render(<App/>);
-import './styles/variables.css';
-import './styles/typography.css';
-import './styles/main.css';
-import './styles/responsive.css';
-import './styles/public-site.css';createRoot(document.getElementById('root')).render(<App/>);
+import React from 'react'
+import ReactDOM from 'react-dom/client'
+import App from './App.jsx'
+import './index.css'
+import { LanguageProvider } from './i18n/LanguageContext.jsx'
+
+class AppErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props)
+    this.state = { hasError: false }
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  componentDidCatch(error) {
+    console.error('Website startup/render error:', error)
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: '24px', background: '#f4f4f4', color: '#222', textAlign: 'center' }}>
+          <section>
+            <h1>Samahani, mfumo haujafunguka.</h1>
+            <p>Jaribu ku-refresh ukurasa. Tatizo limerekodiwa kwenye browser console.</p>
+            <button onClick={() => window.location.reload()} style={{ marginTop: '16px', padding: '12px 20px' }}>Refresh</button>
+          </section>
+        </main>
+      )
+    }
+    return this.props.children
+  }
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <LanguageProvider>
+      <AppErrorBoundary>
+        <App />
+      </AppErrorBoundary>
+    </LanguageProvider>
+  </React.StrictMode>,
+)

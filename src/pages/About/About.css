@@ -1,0 +1,105 @@
+.about-container {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.about-header {
+  background-color: #002b5e;
+  color: white;
+  padding: 40px 20px;
+  border-radius: 10px;
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.about-header h1 {
+  margin: 0;
+}
+
+.about-section {
+  background: white;
+  padding: 30px;
+  border-radius: 10px;
+  margin-bottom: 30px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.about-section h2 {
+  color: #002b5e;
+  border-bottom: 2px solid #ffd700;
+  padding-bottom: 10px;
+  margin-top: 0;
+}
+
+.about-section p {
+  line-height: 1.8;
+  color: #333;
+}
+
+/* Sehemu ya Mkuu */
+.headmaster-section {
+  display: flex;
+  gap: 30px;
+  align-items: flex-start;
+}
+
+.headmaster-image img, .placeholder-img {
+  width: 200px;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 3px solid #002b5e;
+}
+
+.placeholder-img {
+  background-color: #e0e0e0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #666;
+  font-weight: bold;
+}
+
+.headmaster-message {
+  flex: 1;
+}
+
+.message-text {
+  font-style: italic;
+  border-left: 4px solid #002b5e;
+  padding-left: 15px;
+  margin-top: 15px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .headmaster-section {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .message-text {
+    border-left: none;
+    border-top: 2px solid #002b5e;
+    padding-left: 0;
+    padding-top: 15px;
+  }
+}
+
+/* Skeleton */
+.skeleton {
+  background: #e0e0e0;
+  border-radius: 8px;
+  animation: pulseSkeleton 1.5s infinite ease-in-out;
+}
+@keyframes pulseSkeleton {
+  0% { opacity: 0.6; }
+  50% { opacity: 1; }
+  100% { opacity: 0.6; }
+}
+.skeleton-hero { height: 150px; margin-bottom: 20px; }
+.skeleton-title { height: 30px; width: 50%; margin-bottom: 20px; }
+.skeleton-card { height: 200px; }
+
+/* Modern refresh */
+.about-container{max-width:1180px;padding:0 4px}.about-header{background:linear-gradient(135deg,#06264b,#0b5684 70%,#087c70);padding:clamp(34px,5vw,64px) 20px;border-radius:26px;box-shadow:0 15px 38px rgba(3,36,69,.16)}.about-header h1{font-size:clamp(1.8rem,4vw,2.8rem)}.about-section{border:1px solid #e5edf4;border-radius:22px;box-shadow:0 8px 24px rgba(13,44,76,.06);padding:clamp(20px,4vw,36px)}.about-section h2{border-bottom-color:#13a383}.headmaster-image img,.placeholder-img{border-radius:18px;border-color:#0b5684}

@@ -1,0 +1,44 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body, html {
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+  background-color: #002b5e; /* Weka rangi ya bluu kuwa background kuu */
+}
+
+/* Keyboard accessibility and reduced-motion support */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid #f0bf4c;
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 2000;
+  transform: translateY(-160%);
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #082b50;
+  font-weight: 800;
+  box-shadow: 0 4px 18px rgba(0,0,0,.18);
+}
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

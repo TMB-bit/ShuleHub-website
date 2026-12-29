@@ -1,0 +1,160 @@
+.teachers-container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.teachers-container h1 {
+  color: #002b5e;
+  border-bottom: 3px solid #002b5e;
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+}
+
+.teachers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.teacher-item {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: white;
+  padding: 15px;
+  border-radius: 10px;
+  text-decoration: none;
+  color: inherit;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  transition: transform 0.2s, box-shadow 0.2s;
+  border-left: 5px solid #002b5e;
+}
+
+.teacher-item:hover {
+  transform: translateX(5px);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  border-left-color: #ffd700;
+}
+
+.teacher-image img, .teacher-image .placeholder-img {
+  width: 80px;
+  height: 80px;
+  flex: 0 0 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center;
+  background: #f1f5f9;
+  border: 2px solid #002b5e;
+}
+
+.teacher-image .placeholder-img {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #e0e0e0;
+  color: #666;
+  font-size: 0.8rem;
+}
+
+.teacher-info h3 {
+  margin: 0 0 5px 0;
+  color: #002b5e;
+}
+
+.teacher-role {
+  font-weight: bold;
+  color: #ff8c00;
+  margin: 0 0 5px 0;
+  font-size: 0.9rem;
+}
+
+.teacher-bio {
+  margin: 0;
+  color: #666;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+/* Skeleton */
+.skeleton-list {
+  height: 100px;
+  margin-bottom: 15px;
+  background: #e0e0e0;
+  border-radius: 10px;
+  animation: pulseSkeleton 1.5s infinite ease-in-out;
+}
+
+@keyframes pulseSkeleton {
+  0% { opacity: 0.6; }
+  50% { opacity: 1; }
+  100% { opacity: 0.6; }
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .teacher-item {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+/* Profile Page */
+.teacher-profile-container {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.back-btn {
+  display: inline-block;
+  margin-bottom: 20px;
+  color: #002b5e;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.profile-card {
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  overflow: hidden;
+}
+
+.profile-header {
+  background-color: #002b5e;
+  color: white;
+  text-align: center;
+  padding: 30px;
+}
+
+.profile-img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(100%, 360px);
+  max-height: 420px;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 8px;
+  background: #f1f5f9;
+  border: 4px solid white;
+  margin: 0 auto 15px;
+}
+
+.profile-role {
+  color: #ffd700;
+  font-weight: bold;
+  font-size: 1.1rem;
+}
+
+.profile-body {
+  padding: 30px;
+}
+
+.profile-body h3 {
+  color: #002b5e;
+  border-bottom: 2px solid #ffd700;
+  padding-bottom: 5px;
+}
+
+/* Modern refresh */
+.teachers-container,.teacher-profile-container{max-width:1180px;padding:0 4px}.teachers-container h1{border:0;color:#082b50;padding-bottom:14px;border-bottom:2px solid #13a383;font-size:clamp(1.6rem,4vw,2.4rem)}.teacher-item{border:1px solid #e5edf4;border-left:5px solid #0b5684;border-radius:20px;padding:20px;box-shadow:0 8px 24px rgba(13,44,76,.06)}.teacher-item:hover{border-left-color:#13a383;transform:translateY(-3px)}.teacher-image img,.teacher-image .placeholder-img{border-color:#0b5684}.profile-card{border:1px solid #e5edf4;border-radius:24px;box-shadow:0 12px 32px rgba(13,44,76,.09)}.profile-header{background:linear-gradient(135deg,#06264b,#0b5684 70%,#087c70)}.profile-body h3{border-bottom-color:#13a383}
