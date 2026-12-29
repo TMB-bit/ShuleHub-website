@@ -1,5 +1,4 @@
-import { useState, useEffect } from 'react';
-import { supabase } from '../../lib/supabase';
+import { useSchoolSite } from '../../context/SchoolSiteContext';
 import './Footer.css';
 import { useLanguage } from '../../i18n/LanguageContext';
 
@@ -14,23 +13,17 @@ const footerLinks = [
 
 export default function Footer() {
   const { t } = useLanguage();
-  const [settings, setSettings] = useState(null);
-
-  useEffect(() => {
-    const fetchSettings = async () => {
-      const { data } = await supabase.from('settings').select('*').limit(1).single();
-      if (data) setSettings(data);
-    };
-    fetchSettings();
-  }, []);
+  const { school } = useSchoolSite();
+  const schoolName = school?.school_name || 'ShuleHub';
+  const motto = school?.motto || '';
 
   return (
     <footer className="footer">
       <div className="footer-main">
         <div className="footer-container">
           <div className="footer-brand">
-            <img src="/logo.png" alt="Nembo ya Mwisho wa Shamba Secondary School" className="footer-logo" />
-            <div><h2>{settings?.school_name || 'Mwisho wa Shamba Secondary School'}</h2><p className="footer-motto">{settings?.motto || 'Strive For Excel'}</p></div>
+            <img src="/logo.png" alt={'Nembo ya '+schoolName} className="footer-logo" />
+            <div><h2>{schoolName}</h2><p className="footer-motto">{motto}</p></div>
             <p className="footer-description">{t("officialDescription")}</p>
           </div>
 
@@ -41,9 +34,9 @@ export default function Footer() {
 
           <div className="footer-contact">
             <h3>{t("contactUs")}</h3>
-            {settings?.contact_address && <p><span>⌖</span>{settings.contact_address}</p>}
-            {settings?.contact_phone && <a href={'tel:' + settings.contact_phone.replace(/[^+\d]/g, '')}><span>☎</span>{settings.contact_phone}</a>}
-            {settings?.contact_email && <a href={'mailto:' + settings.contact_email}><span>✉</span>{settings.contact_email}</a>}
+            {school?.physical_address && <p><span>⌖</span>{school.physical_address}</p>}
+            {school?.contact_phone && <a href={'tel:' + school.contact_phone.replace(/[^+\d]/g, '')}><span>☎</span>{settings.contact_phone}</a>}
+            {school?.contact_email && <a href={'mailto:' + school.contact_email}><span>✉</span>{settings.contact_email}</a>}
             {!settings?.contact_address && !settings?.contact_phone && !settings?.contact_email && <p className="footer-contact-empty">{t("contactPending")}</p>}
           </div>
         </div>
