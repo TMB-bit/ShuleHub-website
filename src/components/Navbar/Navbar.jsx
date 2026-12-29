@@ -1,10 +1,13 @@
 import { useState, useEffect } from 'react';
 import './Navbar.css';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { useSchoolSite } from '../../context/SchoolSiteContext';
 
 export default function Navbar({ toggleSidebar, showMenu = true }) {
   const [currentTime, setCurrentTime] = useState(new Date());
   const { language, setLanguage, t } = useLanguage();
+  const { school } = useSchoolSite();
+  const schoolName = school?.school_name || 'ShuleHub';
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
@@ -18,9 +21,9 @@ export default function Navbar({ toggleSidebar, showMenu = true }) {
     <nav className={'navbar ' + (!showMenu ? 'navbar-results-view' : '')} aria-label={t("mainNav")}>
       <div className="navbar-left">
         {showMenu && <button className="menu-btn" type="button" onClick={toggleSidebar} aria-label={t("openMenu")}><span /><span /><span /></button>}
-        <a className="navbar-brand" href="/" aria-label="Mwisho wa Shamba Secondary School - Nyumbani">
+        <a className="navbar-brand" href="/" aria-label={schoolName + ' - ' + t('home')}>
           <img src="/logo.png" alt="" className="navbar-logo" />
-          <span className="navbar-title">Mwisho wa Shamba sec school</span>
+          <span className="navbar-title">{schoolName}</span>
         </a>
       </div>
       <div className="navbar-right">

@@ -1,117 +1,73 @@
-import { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { supabase } from '../../lib/supabase';
-import './Teachers.css';
-import { useLanguage } from '../../i18n/LanguageContext';
-
-const SITE_URL = 'https://www.mwiseco.us.ci';
+import { useEffect, useState } from 'react'
+import { useParams, Link } from 'react-router-dom'
+import { supabase } from '../../lib/supabase'
+import { useSchoolSite } from '../../context/SchoolSiteContext'
+import { useLanguage } from '../../i18n/LanguageContext'
+import './Teachers.css'
 
 function setMeta(name, value) {
-  let element = document.head.querySelector(`meta[name="${name}"]`);
-  if (!element) {
-    element = document.createElement('meta');
-    element.setAttribute('name', name);
-    document.head.appendChild(element);
-  }
-  element.setAttribute('content', value);
+  let element = document.head.querySelector(`meta[name="${name}"]`)
+  if (!element) { element = document.createElement('meta'); element.setAttribute('name', name); document.head.appendChild(element) }
+  element.setAttribute('content', value)
 }
-
 function setProperty(property, value) {
-  let element = document.head.querySelector(`meta[property="${property}"]`);
-  if (!element) {
-    element = document.createElement('meta');
-    element.setAttribute('property', property);
-    document.head.appendChild(element);
-  }
-  element.setAttribute('content', value);
+  let element = document.head.querySelector(`meta[property="${property}"]`)
+  if (!element) { element = document.createElement('meta'); element.setAttribute('property', property); document.head.appendChild(element) }
+  element.setAttribute('content', value)
 }
 
-function setCanonical(url) {
-  let element = document.head.querySelector('link[rel="canonical"]');
-  if (!element) {
-    element = document.createElement('link');
-    element.setAttribute('rel', 'canonical');
-    document.head.appendChild(element);
-  }
-  element.setAttribute('href', url);
-}
-
-function TeacherProfile() {
-  const { language } = useLanguage();
-  const tr = (sw, en) => language === 'en' ? en : sw;
-  const { id } = useParams();
-  const [teacher, setTeacher] = useState(null);
-  const [loading, setLoading] = useState(true);
+export default function TeacherProfile() {
+  const { language } = useLanguage()
+  const { school, loading: schoolLoading } = useSchoolSite()
+  const { id } = useParams()
+  const [teacher, setTeacher] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const tr = (sw, en) => language === 'en' ? en : sw
 
   useEffect(() => {
-    let active = true;
-    const fetchTeacher = async () => {
-      const { data } = await supabase.from('profiles').select('*').eq('id', id).single();
-      if (active && data) setTeacher(data);
-      if (active) setLoading(false);
-    };
-    fetchTeacher();
-    return () => { active = false; };
-  }, [id]);
-
-  useEffect(() => {
-    const canonical = `${SITE_URL}/walimu/${encodeURIComponent(id)}`;
-
-    if (loading) return;
-
-    if (!teacher) {
-      document.title = 'Mwalimu Hakupatikana | Mwisho wa Shamba Secondary School';
-      setMeta('robots', 'noindex, nofollow');
-      setCanonical(canonical);
-      return;
+    let active = true
+    if (!school || schoolLoading || !id) {
+      setLoading(!schoolLoading)
+      return () => { active = false }
     }
+    const load = async () => {
+      const { data, error } = await supabase.rpc('list_public_school_teachers', { p_hostname: window.location.hostname })
+      if (!active) return
+      const rows = Array.isArray(data) ? data : []
+      setTeacher(error ? null : rows.find(item => item.school_id === school.school_id && item.teacher_id === id) || null)
+      setLoading(false)
+    }
+    void load()
+    return () => { active = false }
+  }, [school?.school_id, schoolLoading, id])
 
-    const name = teacher.full_name || 'Mwalimu';
-    const roleSubject = [language === 'en' ? teacher.role_en || teacher.role : teacher.role, language === 'en' ? teacher.subject_en || teacher.subject : teacher.subject].filter(Boolean).join(' | ');
-    const title = `${name}${roleSubject ? ` – ${roleSubject}` : ''} | Walimu wa Mwisho wa Shamba`;
-    const bio = (teacher.bio || `Wasifu wa ${name}, mwalimu wa Mwisho wa Shamba Secondary School, Mombo, Korogwe, Tanga.`).replace(/\\s+/g, ' ').trim();
-    const description = bio.length > 155 ? `${bio.slice(0, 152).trim()}...` : bio;
+  useEffect(() => {
+    if (loading) return
+    const schoolName = school?.school_name || 'ShuleHub'
+    const name = teacher?.full_name || tr('Mwalimu hakupatikana', 'Teacher not found')
+    const title = `${name} | ${schoolName}`
+    document.title = title
+    setMeta('description', teacher ? tr(`Wasifu wa ${name}, mwalimu wa ${schoolName}.`, `Teacher profile for ${name} at ${schoolName}.`) : tr('Wasifu wa mwalimu haukupatikana.', 'Teacher profile was not found.'))
+    setMeta('robots', teacher ? 'index, follow' : 'noindex, nofollow')
+    setProperty('og:site_name', schoolName)
+    setProperty('og:title', title)
+    setProperty('og:url', window.location.href)
+  }, [teacher, loading, school?.school_name, language])
 
-    document.title = title;
-    setMeta('description', description);
-    setMeta('robots', 'index, follow, max-image-preview:large');
-    setProperty('og:type', 'profile');
-    setProperty('og:site_name', 'Mwisho wa Shamba Secondary School');
-    setProperty('og:title', title);
-    setProperty('og:description', description);
-    setProperty('og:url', canonical);
-    if (teacher.image_url) setProperty('og:image', teacher.image_url);
-    setMeta('twitter:card', teacher.image_url ? 'summary_large_image' : 'summary');
-    setMeta('twitter:title', title);
-    setMeta('twitter:description', description);
-    setCanonical(canonical);
-  }, [teacher, loading, id]);
-
-  if (loading) return <div className="teachers-container"><p>{tr("Inapakia...", "Loading...")}</p></div>;
-  if (!teacher) return <div className="teachers-container"><p>{tr("Mwalimu hakupatikana.", "Teacher not found.")}</p></div>;
+  if (loading) return <div className="teachers-container"><p>{tr('Inapakia…', 'Loading…')}</p></div>
+  if (!teacher) return <div className="teachers-container"><p>{tr('Mwalimu hakupatikana.', 'Teacher not found.')}</p><Link to="/walimu">{tr('Rudi kwa walimu', 'Back to teachers')}</Link></div>
 
   return (
     <div className="teacher-profile-container">
-      <Link to="/walimu" className="back-btn">{tr("← Rudi kwa Walimu", "← Back to Teachers")}</Link>
-
+      <Link to="/walimu" className="back-btn">{tr('← Rudi kwa Walimu', '← Back to Teachers')}</Link>
       <div className="profile-card">
         <div className="profile-header">
-          {teacher.image_url ? (
-            <img src={teacher.image_url} alt={teacher.full_name} className="profile-img" onError={(e) => e.currentTarget.style.display = "none"} />
-          ) : (
-            <div className="placeholder-img profile-img">{tr("Picha", "Photo")}</div>
-          )}
+          <div className="placeholder-img profile-img">{teacher.full_name.trim().split(/\s+/).slice(0,2).map(name=>name[0]).join('').toUpperCase()}</div>
           <h1>{teacher.full_name}</h1>
-          <p className="profile-role">{language === 'en' ? teacher.role_en || teacher.role : teacher.role} | {language === 'en' ? teacher.subject_en || teacher.subject : teacher.subject}</p>
+          <p className="profile-role">{teacher.subjects.length ? teacher.subjects.join(' | ') : tr('Mwalimu', 'Teacher')}</p>
         </div>
-
-        <div className="profile-body">
-          <h3>{tr("Wasifu", "Biography")}</h3>
-          <p>{language === 'en' ? (teacher.bio_en || teacher.bio || tr("Maelezo ya mwalimu huyu hayajawekwa bado.", "This teacher's biography has not been added yet.")) : (teacher.bio || tr("Maelezo ya mwalimu huyu hayajawekwa bado.", "This teacher's biography has not been added yet."))}</p>
-        </div>
+        <div className="profile-body"><h3>{tr('Taarifa za mwalimu', 'Teacher information')}</h3><p>{tr('Mwalimu huyu anahusishwa na shule hii kupitia mgawanyo wa masomo na madarasa.', 'This teacher is associated with this school through subject and class assignments.')}</p><p>{school?.school_name}</p></div>
       </div>
     </div>
-  );
+  )
 }
-
-export default TeacherProfile;

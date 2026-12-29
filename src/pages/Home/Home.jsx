@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useSchoolSite } from '../../context/SchoolSiteContext';
 import { supabase } from '../../lib/supabase';
 import './Home.css';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -43,30 +44,47 @@ const MediaPreview = ({ url, title = 'Media', tr = (sw, en) => sw }) => {
 function Home() {
   const { language } = useLanguage();
   const tr = (sw, en) => language === 'en' ? en : sw;
-  const [settings, setSettings] = useState(null);
+  const { school, loading: schoolLoading } = useSchoolSite();
+  const settings = school ? {
+    school_name: school.school_name,
+    motto: school.motto,
+    about_short: school.about,
+    contact_phone: school.contact_phone,
+    contact_email: school.contact_email,
+    contact_address: school.physical_address,
+    logo_path: school.logo_path,
+  } : null;
   const [announcements, setAnnouncements] = useState([]);
   const [events, setEvents] = useState([]);
-  const [loading, setLoading] = useState(true); // Skeleton state
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const { data: settingsData } = await supabase.from('settings').select('*').limit(1).single();
-        if (settingsData) setSettings(settingsData);
-
-        const { data: annData } = await supabase.from('announcements').select('*').order('created_at', { ascending: false }).limit(3);
-        if (annData) setAnnouncements(annData);
-
-        const { data: evtData } = await supabase.from('events').select('*').order('event_date', { ascending: false }).limit(3);
-        if (evtData) setEvents(evtData);
-      } catch (error) {
-        console.log("Kosa la Supabase:", error);
-      } finally {
-        setLoading(false);
-      }
+    let active = true;
+    if (schoolLoading) return () => { active = false; };
+    if (!school?.school_id) {
+      setAnnouncements([]);
+      setEvents([]);
+      setLoading(false);
+      return () => { active = false; };
+    }
+    const loadPublicSchoolContent = async () => {
+      setLoading(true);
+      const [announcementsResult, eventsResult] = await Promise.all([
+        supabase.rpc('list_public_school_announcements', {
+          p_hostname: window.location.hostname, p_school_id: school.school_id,
+        }),
+        supabase.rpc('list_public_school_events', {
+          p_hostname: window.location.hostname, p_school_id: school.school_id,
+        }),
+      ]);
+      if (!active) return;
+      setAnnouncements(announcementsResult.error ? [] : announcementsResult.data || []);
+      setEvents(eventsResult.error ? [] : eventsResult.data || []);
+      setLoading(false);
     };
-    fetchData();
-  }, []);
+    void loadPublicSchoolContent();
+    return () => { active = false; };
+  }, [school?.school_id, schoolLoading]);
 
   if (loading) {
     return (
@@ -96,7 +114,7 @@ function Home() {
         <div className="hero-orb hero-orb-two" aria-hidden="true" />
         <div className="hero-copy">
           <span className="hero-kicker"><span className="kicker-dot" /> KARIBU SHULENI</span>
-          <h1>{settings?.school_name || 'Mwisho wa Shamba Secondary School'}</h1>
+          <h1>{settings?.school_name || 'ShuleHub'}</h1>
           <p className="hero-motto">{language === 'en' ? (settings?.motto_en || settings?.motto || 'Strive For Excellence') : (settings?.motto || 'Strive For Excellence')}</p>
           <p className="hero-description">{language === 'en' ? (settings?.about_short_en || settings?.about_short || 'We build knowledge, discipline and skills for a better future.') : (settings?.about_short || 'Tunajenga maarifa, nidhamu na ujuzi kwa ajili ya maisha bora ya baadaye.')}</p>
           <div className="hero-actions">
@@ -105,10 +123,10 @@ function Home() {
           </div>
         </div>
         <div className="hero-emblem" aria-hidden="true">
-          <div className="emblem-ring"><span>MWISHO WA<br />SHAMBA</span><strong>✦</strong><small>SECONDARY SCHOOL</small></div>
+          <div className="emblem-ring"><span>{settings?.school_name || 'ShuleHub'}</span><strong>✦</strong><small>{school?.education_level || tr('SHULE', 'SCHOOL')}</small></div>
           <span className="emblem-caption">{tr("ELIMU • NIDHAMU • UBORA", "EDUCATION • DISCIPLINE • EXCELLENCE")}</span>
         </div>
-        <div className="hero-bottom-line"><span>{tr("SHULE YA SEKONDARI", "SECONDARY SCHOOL")}</span><span>MOMBO · KOROGWE · TANGA</span></div>
+        <div className="hero-bottom-line"><span>{school?.education_level || tr("SHULE", "SCHOOL")}</span><span>{[school?.physical_address,school?.district,school?.region].filter(Boolean).join(' · ')}</span></div>
       </section>
 
       <section className="home-shortcuts" aria-label={tr("Huduma za haraka", "Quick links")}>
@@ -163,7 +181,7 @@ function Home() {
       </section>
 
       <section className="home-closing">
-        <div><span className="section-eyebrow">MWISHO WA SHAMBA SECONDARY SCHOOL</span><h2>{tr("Maarifa yanayofungua milango ya kesho.", "Knowledge that opens the doors to tomorrow.")}</h2></div>
+        <div><span className="section-eyebrow">{school?.school_name || 'ShuleHub'}</span><h2>{tr("Maarifa yanayofungua milango ya kesho.", "Knowledge that opens the doors to tomorrow.")}</h2></div>
         <a href="/kuhusu">{tr("Jifunze zaidi", "Learn more")} <span aria-hidden="true">→</span></a>
       </section>
     </main>

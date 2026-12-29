@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import './index.css'
 import { LanguageProvider } from './i18n/LanguageContext.jsx'
+import { SchoolSiteProvider } from './context/SchoolSiteContext.jsx'
 
 class AppErrorBoundary extends React.Component {
   constructor(props) {
@@ -37,9 +38,11 @@ class AppErrorBoundary extends React.Component {
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <LanguageProvider>
-      <AppErrorBoundary>
-        <App />
-      </AppErrorBoundary>
+      <SchoolSiteProvider>
+        <AppErrorBoundary>
+          <App />
+        </AppErrorBoundary>
+      </SchoolSiteProvider>
     </LanguageProvider>
   </React.StrictMode>,
 )

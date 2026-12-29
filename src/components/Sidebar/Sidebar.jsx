@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import './Sidebar.css';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { useSchoolSite } from '../../context/SchoolSiteContext';
 
 const links = [
   { to: '/', key: 'home', icon: '⌂', end: true },
@@ -13,6 +14,8 @@ const links = [
 
 export default function Sidebar({ isOpen, toggleSidebar }) {
   const { t } = useLanguage();
+  const { school } = useSchoolSite();
+  const schoolName = school?.school_name || 'ShuleHub';
   return (
     <>
       {isOpen && <button className="sidebar-backdrop" aria-label={t("closeMenu")} onClick={toggleSidebar} />}
@@ -21,8 +24,8 @@ export default function Sidebar({ isOpen, toggleSidebar }) {
           <button className="close-btn" onClick={toggleSidebar} aria-label="Funga menyu">✕</button>
           <img src="/logo.png" alt="Nembo ya shule" className="sidebar-logo" />
           <span className="sidebar-school-kicker">{t("officialSite")}</span>
-          <h2>Mwisho wa Shamba</h2>
-          <p>Secondary School</p>
+          <h2>{schoolName}</h2>
+          <p>{school?.education_level || t('school')}</p>
         </div>
 
         <div className="sidebar-menu-label">{t("mainMenu")}</div>
@@ -43,7 +46,7 @@ export default function Sidebar({ isOpen, toggleSidebar }) {
         <div className="sidebar-footer">
           <span className="sidebar-footer-mark">✦</span>
           <p>{t("motto")}</p>
-          <small>Mwisho wa Shamba Secondary School</small>
+          <small>{schoolName}</small>
         </div>
       </aside>
     </>
