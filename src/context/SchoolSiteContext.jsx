@@ -29,20 +29,13 @@ export function SchoolSiteProvider({ children }) {
 
   useEffect(() => {
     let active = true;
-    const urlParams = new URLSearchParams(window.location.search);
-    let testHostname = urlParams.get('test_hostname');
-    if (testHostname) {
-      try { sessionStorage.setItem('test_hostname', testHostname); } catch {}
-    } else {
-      try { testHostname = sessionStorage.getItem('test_hostname'); } catch {}
-    }
-
-    const hostname = (testHostname || window.location.hostname).toLowerCase().replace(/\.$/, '');
+    const hostname = window.location.hostname.toLowerCase().replace(/\.$/, '');
     setResolvedHostname(hostname);
 
     const isPlatformHost = hostname === 'shulehub.us.ci'
       || hostname === 'www.shulehub.us.ci'
-      || (!testHostname && (hostname === 'localhost' || hostname === '127.0.0.1'))
+      || hostname === 'localhost'
+      || hostname === '127.0.0.1'
       || hostname.endsWith('.pages.dev');
 
     if (!supabaseConfigured || isPlatformHost) {
