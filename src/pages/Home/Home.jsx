@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useSchoolSite } from '../../context/SchoolSiteContext';
 import { supabase } from '../../lib/supabase';
 import './Home.css';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { useLevelLink } from '../../hooks/useLevelLink';
 
 const getVideoEmbedUrl = (url = '') => {
   try {
@@ -19,7 +21,9 @@ const getVideoEmbedUrl = (url = '') => {
   } catch { return null; }
   return null;
 };
+
 const isVideoUrl = (url = '') => /\.(mp4|webm|ogg|mov)(\?|#|$)/i.test(url) || !!getVideoEmbedUrl(url);
+
 const isImageUrl = (url = '') => {
   try {
     const parsed = new URL(url);
@@ -31,6 +35,7 @@ const isImageUrl = (url = '') => {
       || ['format','fm','fit','w','width','h','height'].some(key => parsed.searchParams.has(key));
   } catch { return false; }
 };
+
 const MediaPreview = ({ url, title = 'Media', tr = (sw, en) => sw }) => {
   if (!url) return null;
   const embedUrl = getVideoEmbedUrl(url);
@@ -40,11 +45,21 @@ const MediaPreview = ({ url, title = 'Media', tr = (sw, en) => sw }) => {
   return <a href={url} target="_blank" rel="noreferrer">{tr("Fungua kiambatisho", "Open attachment")}</a>;
 };
 
+const RESULT_LABELS = {
+  primary: { sw: 'Matokeo (Darasa la 6)', en: 'Results (Std 6)' },
+  secondary: { sw: 'Matokeo (Kidato cha 4)', en: 'Results (Form 4)' },
+  advanced: { sw: 'Matokeo (Kidato cha 6)', en: 'Results (Form 6)' },
+};
 
 function Home() {
   const { language } = useLanguage();
   const tr = (sw, en) => language === 'en' ? en : sw;
-  const { school, loading: schoolLoading } = useSchoolSite();
+  const { school, loading: schoolLoading, hostname } = useSchoolSite();
+  const levelLink = useLevelLink();
+
+  const currentLevel = school?.education_level || '';
+  const resultLabel = RESULT_LABELS[currentLevel] || { sw: 'Matokeo', en: 'Results' };
+
   const settings = school ? {
     school_name: school.school_name,
     motto: school.motto,
@@ -54,6 +69,7 @@ function Home() {
     contact_address: school.physical_address,
     logo_path: school.logo_path,
   } : null;
+
   const [announcements, setAnnouncements] = useState([]);
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -61,7 +77,7 @@ function Home() {
   useEffect(() => {
     let active = true;
     if (schoolLoading) return () => { active = false; };
-    if (!school?.school_id) {
+    if (!school?.school_id || !hostname) {
       setAnnouncements([]);
       setEvents([]);
       setLoading(false);
@@ -71,10 +87,10 @@ function Home() {
       setLoading(true);
       const [announcementsResult, eventsResult] = await Promise.all([
         supabase.rpc('list_public_school_announcements', {
-          p_hostname: window.location.hostname, p_school_id: school.school_id,
+          p_hostname: hostname, p_school_id: school.school_id,
         }),
         supabase.rpc('list_public_school_events', {
-          p_hostname: window.location.hostname, p_school_id: school.school_id,
+          p_hostname: hostname, p_school_id: school.school_id,
         }),
       ]);
       if (!active) return;
@@ -84,7 +100,7 @@ function Home() {
     };
     void loadPublicSchoolContent();
     return () => { active = false; };
-  }, [school?.school_id, schoolLoading]);
+  }, [school?.school_id, schoolLoading, hostname]);
 
   if (loading) {
     return (
@@ -107,65 +123,68 @@ function Home() {
     );
   }
 
+  const motto = language === 'en' ? (settings?.motto_en || settings?.motto) : settings?.motto;
+  const about = language === 'en' ? (settings?.about_short_en || settings?.about_short) : settings?.about_short;
+  const locationLine = [school?.physical_address, school?.district, school?.region].filter(Boolean).join(' · ');
+
   return (
-    <main className="home-container home-refresh">
+    <main className="home-container home-refresh" data-level={currentLevel}>
       <section className="home-hero">
         <div className="hero-orb hero-orb-one" aria-hidden="true" />
         <div className="hero-orb hero-orb-two" aria-hidden="true" />
         <div className="hero-copy">
-          <span className="hero-kicker"><span className="kicker-dot" /> KARIBU SHULENI</span>
-          <h1>{settings?.school_name || 'ShuleHub'}</h1>
-          <p className="hero-motto">{language === 'en' ? (settings?.motto_en || settings?.motto || 'Strive For Excellence') : (settings?.motto || 'Strive For Excellence')}</p>
-          <p className="hero-description">{language === 'en' ? (settings?.about_short_en || settings?.about_short || 'We build knowledge, discipline and skills for a better future.') : (settings?.about_short || 'Tunajenga maarifa, nidhamu na ujuzi kwa ajili ya maisha bora ya baadaye.')}</p>
+          <h1>{settings?.school_name || ''}</h1>
+          {motto && <p className="hero-motto">{motto}</p>}
+          {about && <p className="hero-description">{about}</p>}
           <div className="hero-actions">
-            <a className="hero-button hero-button-primary" href="/kuhusu">{tr("Fahamu shule", "Discover the school")} <span aria-hidden="true">↗</span></a>
-            <a className="hero-button hero-button-ghost" href="/mawasiliano">{tr("Wasiliana nasi", "Contact us")}</a>
+            <Link className="hero-button hero-button-primary" to={levelLink('/kuhusu')}>{tr("Fahamu shule", "Discover the school")} <span aria-hidden="true">↗</span></Link>
+            <Link className="hero-button hero-button-ghost" to={levelLink('/mawasiliano')}>{tr("Wasiliana nasi", "Contact us")}</Link>
           </div>
         </div>
-        <div className="hero-emblem" aria-hidden="true">
-          <div className="emblem-ring"><span>{settings?.school_name || 'ShuleHub'}</span><strong>✦</strong><small>{school?.education_level || tr('SHULE', 'SCHOOL')}</small></div>
-          <span className="emblem-caption">{tr("ELIMU • NIDHAMU • UBORA", "EDUCATION • DISCIPLINE • EXCELLENCE")}</span>
+        {currentLevel && (
+          <div className="hero-emblem" aria-hidden="true">
+            <div className="emblem-ring"><span>{settings?.school_name || ''}</span><strong>✦</strong><small>{currentLevel.toUpperCase()}</small></div>
+          </div>
+        )}
+        <div className="hero-bottom-line">
+          {currentLevel && <span>{currentLevel.toUpperCase()}</span>}
+          {locationLine && <span>{locationLine}</span>}
         </div>
-        <div className="hero-bottom-line"><span>{school?.education_level || tr("SHULE", "SCHOOL")}</span><span>{[school?.physical_address,school?.district,school?.region].filter(Boolean).join(' · ')}</span></div>
       </section>
 
       <section className="home-shortcuts" aria-label={tr("Huduma za haraka", "Quick links")}>
-        <a href="/matokeo" className="shortcut-card"><span className="shortcut-icon">▤</span><span><small>{tr("ANGALIA", "EXPLORE")}</small><strong>Matokeo</strong></span><b>↗</b></a>
-        <a href="/maktaba" className="shortcut-card"><span className="shortcut-icon">▣</span><span><small>{tr("JIFUNZE", "LEARN")}</small><strong>Maktaba</strong></span><b>↗</b></a>
-        <a href="/walimu" className="shortcut-card"><span className="shortcut-icon">♙</span><span><small>{tr("TUTAMBUE", "MEET US")}</small><strong>Walimu</strong></span><b>↗</b></a>
-        <a href="/mawasiliano" className="shortcut-card"><span className="shortcut-icon">⌖</span><span><small>{tr("TUPO HAPA", "FIND US")}</small><strong>Mawasiliano</strong></span><b>↗</b></a>
+        <Link to={levelLink('/matokeo')} className="shortcut-card"><span className="shortcut-icon">▤</span><span><small>{tr("ANGALIA", "EXPLORE")}</small><strong>{tr(resultLabel.sw, resultLabel.en)}</strong></span><b>↗</b></Link>
+        <Link to={levelLink('/walimu')} className="shortcut-card"><span className="shortcut-icon">♙</span><span><small>{tr("TUTAMBUE", "MEET US")}</small><strong>{tr("Walimu", "Teachers")}</strong></span><b>↗</b></Link>
+        <Link to={levelLink('/mawasiliano')} className="shortcut-card"><span className="shortcut-icon">⌖</span><span><small>{tr("TUPO HAPA", "FIND US")}</small><strong>{tr("Mawasiliano", "Contact")}</strong></span><b>↗</b></Link>
+        <Link to={levelLink('/kuhusu')} className="shortcut-card"><span className="shortcut-icon">◎</span><span><small>{tr("FAHAMU", "LEARN")}</small><strong>{tr("Kuhusu", "About")}</strong></span><b>↗</b></Link>
       </section>
 
-      <section className="home-section">
-        <div className="section-heading">
-          <div><span className="section-eyebrow">{tr("TAARIFA ZA SHULE", "SCHOOL NEWS")}</span><h2>{tr("Habari na matangazo", "News and announcements")}</h2><p>{tr("Fuatilia taarifa muhimu kutoka shuleni.", "Stay informed about important school updates.")}</p></div>
-          <span className="section-mark">01 / TAARIFA</span>
-        </div>
-        {announcements.length === 0 ? (
-          <p className="home-empty">{tr("Hakuna matangazo mapya kwa sasa.", "There are no new announcements at the moment.")}</p>
-        ) : (
+      {announcements.length > 0 && (
+        <section className="home-section">
+          <div className="section-heading">
+            <div><span className="section-eyebrow">{tr("TAARIFA ZA SHULE", "SCHOOL NEWS")}</span><h2>{tr("Habari na matangazo", "News and announcements")}</h2><p>{tr("Fuatilia taarifa muhimu kutoka shuleni.", "Stay informed about important school updates.")}</p></div>
+            <span className="section-mark">01 / TAARIFA</span>
+          </div>
           <div className="home-card-grid">
             {announcements.map((ann) => (
               <article key={ann.id} className="home-info-card">
                 <div className="info-card-top"><span className="info-tag">{tr("TANGAZO", "ANNOUNCEMENT")}</span><span className="info-arrow">↗</span></div>
                 <h3>{language === 'en' ? (ann.title_en || ann.title) : ann.title}</h3>
                 <p>{language === 'en' ? (ann.content_en || ann.content) : ann.content}</p>
-                {ann.attachment_url && <MediaPreview url={ann.attachment_url} title={ann.title} />}
+                {ann.attachment_url && <MediaPreview url={ann.attachment_url} title={ann.title} tr={tr} />}
                 <small className="home-date">{new Date(ann.created_at).toLocaleDateString(language === 'en' ? 'en-TZ' : 'sw-TZ')}</small>
               </article>
             ))}
           </div>
-        )}
-      </section>
+        </section>
+      )}
 
-      <section className="home-section events-section">
-        <div className="section-heading">
-          <div><span className="section-eyebrow">{tr("MAISHA YA SHULE", "SCHOOL LIFE")}</span><h2>{tr("Matukio yanayoendelea", "Upcoming events")}</h2><p>{tr("Matukio na shughuli mbalimbali za shule.", "Discover school events and activities.")}</p></div>
-          <span className="section-mark">02 / MATUKIO</span>
-        </div>
-        {events.length === 0 ? (
-          <p className="home-empty">{tr("Hakuna matukio mapya kwa sasa.", "There are no upcoming events at the moment.")}</p>
-        ) : (
+      {events.length > 0 && (
+        <section className="home-section events-section">
+          <div className="section-heading">
+            <div><span className="section-eyebrow">{tr("MAISHA YA SHULE", "SCHOOL LIFE")}</span><h2>{tr("Matukio yanayoendelea", "Upcoming events")}</h2><p>{tr("Matukio na shughuli mbalimbali za shule.", "Discover school events and activities.")}</p></div>
+            <span className="section-mark">02 / MATUKIO</span>
+          </div>
           <div className="home-card-grid">
             {events.map((evt) => (
               <article key={evt.id} className="home-info-card event-card">
@@ -177,12 +196,12 @@ function Home() {
               </article>
             ))}
           </div>
-        )}
-      </section>
+        </section>
+      )}
 
       <section className="home-closing">
-        <div><span className="section-eyebrow">{school?.school_name || 'ShuleHub'}</span><h2>{tr("Maarifa yanayofungua milango ya kesho.", "Knowledge that opens the doors to tomorrow.")}</h2></div>
-        <a href="/kuhusu">{tr("Jifunze zaidi", "Learn more")} <span aria-hidden="true">→</span></a>
+        <div><span className="section-eyebrow">{school?.school_name || ''}</span></div>
+        <Link to={levelLink('/kuhusu')}>{tr("Jifunze zaidi", "Learn more")} <span aria-hidden="true">→</span></Link>
       </section>
     </main>
   );

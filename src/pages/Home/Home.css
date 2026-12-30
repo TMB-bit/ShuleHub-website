@@ -113,3 +113,14 @@
 @media (prefers-reduced-motion:reduce) {
   .home-refresh,.shortcut-card,.home-info-card,.hero-button { animation:none;transition:none; }
 }
+
+/* === Rangi za level kwenye Home === */
+.home-refresh[data-level="primary"] .home-hero {
+  background: linear-gradient(145deg, #063b4c 0%, #0c6e6b 60%, #149a88 100%);
+}
+.home-refresh[data-level="secondary"] .home-hero {
+  background: linear-gradient(145deg, #142850 0%, #1e4170 60%, #b98b2f 100%);
+}
+.home-refresh[data-level="advanced"] .home-hero {
+  background: linear-gradient(145deg, #1e1b4b 0%, #3b3f8c 60%, #5b8def 100%);
+}

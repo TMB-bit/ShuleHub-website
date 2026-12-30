@@ -1,13 +1,14 @@
+import { Link } from 'react-router-dom';
 import { useSchoolSite } from '../../context/SchoolSiteContext';
-import { schoolLogoUrl } from '../../lib/supabase';
+import { useSchoolLogo } from '../../hooks/useSchoolLogo';
 import './Footer.css';
 import { useLanguage } from '../../i18n/LanguageContext';
+import { useLevelLink } from '../../hooks/useLevelLink';
 
 const footerLinks = [
   { href: '/', key: 'home' },
   { href: '/kuhusu', key: 'about' },
   { href: '/walimu', key: 'teachers' },
-  { href: '/maktaba', key: 'library' },
   { href: '/matokeo', key: 'results' },
   { href: '/mawasiliano', key: 'contact' },
 ];
@@ -15,8 +16,9 @@ const footerLinks = [
 export default function Footer() {
   const { t } = useLanguage();
   const { school } = useSchoolSite();
+  const levelLink = useLevelLink();
   const schoolName = school?.school_name || 'ShuleHub';
-  const logoUrl = schoolLogoUrl(school?.logo_path);
+  const logoUrl = useSchoolLogo(school?.logo_path);
   const motto = school?.motto || '';
 
   return (
@@ -24,14 +26,20 @@ export default function Footer() {
       <div className="footer-main">
         <div className="footer-container">
           <div className="footer-brand">
-            <img src={logoUrl} alt={'Nembo ya '+schoolName} className="footer-logo" />
+            <img src={logoUrl} alt={'Nembo ya ' + schoolName} className="footer-logo" />
             <div><h2>{schoolName}</h2><p className="footer-motto">{motto}</p></div>
             <p className="footer-description">{t("officialDescription")}</p>
           </div>
 
           <div className="footer-links">
             <h3>{t("quickLinks")}</h3>
-            <ul>{footerLinks.map(link => <li key={link.href}><a href={link.href}><span>›</span>{t(link.key)}</a></li>)}</ul>
+            <ul>
+              {footerLinks.map(link => (
+                <li key={link.href}>
+                  <Link to={levelLink(link.href)}><span>›</span>{t(link.key)}</Link>
+                </li>
+              ))}
+            </ul>
           </div>
 
           <div className="footer-contact">
@@ -46,7 +54,7 @@ export default function Footer() {
 
       <div className="footer-bottom">
         <p>© {new Date().getFullYear()} {schoolName}. {t("rights")}</p>
-        <span className="footer-credit">Volunteer Web Developer: <strong>Martin Isaya Peramiho</strong></span>
+        <span className="footer-credit">Powered by <strong>ShuleHub tech</strong></span>
       </div>
     </footer>
   );

@@ -1,0 +1,55 @@
+/* Default (ShuleHub brand) */
+:root,
+[data-theme="default"] {
+  --sh-brand-navy: #101F2B;
+  --sh-brand-emerald: #137C6D;
+  --sh-brand-gold: #D6AD60;
+  --sh-brand-ivory: #F4F5EF;
+  --sh-text: #172B45;
+  --sh-muted: #718198;
+  --sh-border: #E3EAF1;
+  --sh-white: #FFFFFF;
+  --sh-radius-md: 12px;
+  --sh-radius-lg: 18px;
+  --sh-shadow-md: 0 12px 34px rgba(16,31,43,.10);
+}
+
+[data-theme="emerald"] {
+  --sh-brand-navy: #0B3D2E;
+  --sh-brand-emerald: #1FA47F;
+  --sh-brand-gold: #E1C16E;
+  --sh-brand-ivory: #F2F8F5;
+  --sh-text: #123A2C;
+  --sh-muted: #5F7F70;
+  --sh-border: #D9E8E1;
+}
+
+[data-theme="royal"] {
+  --sh-brand-navy: #1B1B4B;
+  --sh-brand-emerald: #4F46E5;
+  --sh-brand-gold: #F2CE69;
+  --sh-brand-ivory: #F5F5FB;
+  --sh-text: #1E1B4B;
+  --sh-muted: #6B6B8A;
+  --sh-border: #E0E0F0;
+}
+
+[data-theme="sunset"] {
+  --sh-brand-navy: #4A1E2B;
+  --sh-brand-emerald: #D15B42;
+  --sh-brand-gold: #F2B84B;
+  --sh-brand-ivory: #FBF4EF;
+  --sh-text: #3E1B24;
+  --sh-muted: #8A6A6F;
+  --sh-border: #F0DED5;
+}
+
+[data-theme="ocean"] {
+  --sh-brand-navy: #0A2A43;
+  --sh-brand-emerald: #0E7C86;
+  --sh-brand-gold: #E6C567;
+  --sh-brand-ivory: #EFF7FA;
+  --sh-text: #0B2A3D;
+  --sh-muted: #5C7B8C;
+  --sh-border: #D7E6EE;
+}

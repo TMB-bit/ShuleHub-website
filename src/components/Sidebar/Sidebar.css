@@ -23,3 +23,16 @@
 .sidebar-backdrop{position:fixed;inset:0;z-index:1000;border:0;background:rgba(4,20,34,.48);backdrop-filter:blur(2px)}
 @media(min-width:768px){.sidebar{left:0}.close-btn,.sidebar-backdrop{display:none}}
 @media(max-width:767px){.sidebar{width:min(290px,84vw);left:min(-310px,-90vw);padding-left:14px;padding-right:14px}.sidebar.open{left:0}}
+
+/* Level badge (juu ya sidebar, badala ya education_level ya zamani) */
+.sidebar-level-badge{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:999px;background:rgba(158,225,212,.16);border:1px solid rgba(158,225,212,.32);color:#9ee1d4;font-size:.6rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.sidebar-level-badge[data-level="primary"]{background:rgba(158,225,212,.16);border-color:rgba(158,225,212,.32);color:#9ee1d4}
+.sidebar-level-badge[data-level="secondary"]{background:rgba(242,206,105,.16);border-color:rgba(242,206,105,.32);color:#f2ce69}
+.sidebar-level-badge[data-level="advance"]{background:rgba(155,180,255,.16);border-color:rgba(155,180,255,.32);color:#b6c7ff}
+
+/* Level switcher (inaonekana tu kama shule ina levels > 1) */
+.sidebar-level-switcher{display:flex;gap:6px;margin:16px 12px 0;padding:5px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.sidebar-level-tab{flex:1;padding:7px 8px;border:0;border-radius:8px;background:transparent;color:rgba(255,255,255,.66);font-size:.62rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:background .18s ease,color .18s ease}
+.sidebar-level-tab:hover{background:rgba(255,255,255,.08);color:#fff}
+.sidebar-level-tab.active{background:rgba(27,164,139,.9);color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.sidebar-level-tab:focus-visible{outline:2px solid #f2ce69;outline-offset:2px}
