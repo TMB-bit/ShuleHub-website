@@ -61,7 +61,7 @@ function AppContent() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [introLoading, setIntroLoading] = useState(true);
   const { language } = useLanguage();
-  const { school: resolvedSchool, schools, loading, theme } = useSchoolSite();
+  const { school: resolvedSchool, schools, loading, error, hostname, theme } = useSchoolSite();
   const schoolName = resolvedSchool?.school_name || 'ShuleHub';
   const schoolLogo = useSchoolLogo(resolvedSchool?.logo_path);
   const location = useLocation();
@@ -163,6 +163,41 @@ function AppContent() {
           <div className="loading-bar"></div>
         </div>
       </div>
+    );
+  }
+
+  if (!resolvedSchool && error && hostname) {
+    return (
+      <main
+        role="alert"
+        style={{
+          minHeight: '100vh',
+          display: 'grid',
+          placeItems: 'center',
+          padding: '24px',
+          background: '#f8fafc',
+          color: '#1f2937',
+          textAlign: 'center',
+          fontFamily: 'system-ui, sans-serif',
+        }}
+      >
+        <section style={{ maxWidth: '560px' }}>
+          <h1>{language === 'en' ? 'This school website is not connected' : 'Tovuti hii bado haijaunganishwa na shule'}</h1>
+          <p>
+            {language === 'en'
+              ? 'The domain below is not linked to an active school website. Please contact the ShuleHub administrator.'
+              : 'Domain hii haijaunganishwa na shule inayotumika. Tafadhali wasiliana na msimamizi wa ShuleHub.'}
+          </p>
+          <p><code>{hostname}</code></p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            style={{ marginTop: '12px', padding: '10px 18px', cursor: 'pointer' }}
+          >
+            {language === 'en' ? 'Try again' : 'Jaribu tena'}
+          </button>
+        </section>
+      </main>
     );
   }
 
