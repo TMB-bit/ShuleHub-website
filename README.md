@@ -6,15 +6,21 @@ Cloudflare Pages project: `shulehub-website`.
 
 GitHub Actions secrets required: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`. Never commit secret values. The tenant-aware shell resolves each campus by hostname and shows registered education levels on `/primary`, `/secondary`, or `/advanced`.
 
-## School subdomain routing
+## Multi-school hostname resolution
 
-Each campus receives one hostname:
+Each independent school must have its own row in `public.schools`, its own active owner membership, branch/education-level records, and a domain record linked to that exact `school_id`. Never point two independent schools at the same school record.
 
-- `{campus-slug}.shulehub.us.ci`
-- `{campus-slug}.shulehub.us.ci/primary`
-- `{campus-slug}.shulehub.us.ci/secondary`
-- `{campus-slug}.shulehub.us.ci/advanced`
+The website resolves the incoming hostname in `src/context/SchoolSiteContext.jsx`:
 
-The `workers/src/index.js` router sends campus hostnames to the `shulehub-website` Pages project, and sends `secretary`, `teacher`, and `www` to their respective Pages projects. Legacy level hostnames remain accepted for compatibility.
+1. Read and normalize `window.location.hostname`.
+2. Call Supabase RPC `resolve_public_school_site(p_hostname)`.
+3. The database function returns only the school associated with that hostname and its enabled education levels.
+4. If the hostname is not mapped, the website shows a domain-not-connected page rather than rendering an empty school site.
 
-**DNS prerequisite:** in the Cloudflare zone `shulehub.us.ci`, create a proxied (orange-cloud) CNAME record with name `*` and target `shulehub-website.pages.dev`. Keep the explicit `secretary` and `teacher` records. The Worker deployment also needs permissions to manage Workers Scripts and Workers Routes in this zone.
+## DNS and Pages deployment
+
+DNS is managed at DNSHE. For each school, the authenticated school owner provisions its own hostname through the `provision-school-sites` Supabase Edge Function. That function checks ownership, registers `{school-slug}.shulehub.us.ci` as a Cloudflare Pages custom domain on project `shulehub-website`, and creates a DNSHE CNAME to `shulehub-website.pages.dev`. Keep the API credentials in Supabase Edge Function Secrets; never put them in this repository or browser code.
+
+Cloudflare Pages custom-domain activation and DNSHE record publication must both complete before the hostname is considered live. The Worker `shulehub-domain-router` is optional for this DNSHE-to-Pages setup: the website's `SchoolSiteProvider` is the component that identifies the school. Do not depend on a Worker route unless the domain is configured in a Cloudflare zone and the route is attached there.
+
+Education-level paths currently use `/primary`, `/secondary`, and `/advance` (database value: `advanced`).
