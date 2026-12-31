@@ -38,7 +38,13 @@ export function SchoolSiteProvider({ children }) {
       || hostname === '127.0.0.1'
       || hostname.endsWith('.pages.dev');
 
-    if (!supabaseConfigured || isPlatformHost) {
+    if (isPlatformHost) {
+      setLoading(false);
+      return () => { active = false; };
+    }
+
+    if (!supabaseConfigured) {
+      setError('Usanidi wa Supabase haujapatikana kwa tovuti hii.');
       setLoading(false);
       return () => { active = false; };
     }
