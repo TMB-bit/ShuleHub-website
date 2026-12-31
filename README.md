@@ -1,10 +1,10 @@
 # ShuleHub Website
 
-Tovuti ya kampasi hutumia anwani moja (`kampasi.shulehub.us.ci`) na kurasa za ngazi kupitia `/primary`, `/secondary` na `/advanced`.
+Kila shule inayojitegemea hutumia hostname yake (`slug.shulehub.us.ci`) na kurasa za ngazi kupitia `/primary`, `/secondary` na `/advance`.
 
 Cloudflare Pages project: `shulehub-website`.
 
-GitHub Actions secrets required: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`. Never commit secret values. The tenant-aware shell resolves each campus by hostname and shows registered education levels on `/primary`, `/secondary`, or `/advanced`.
+GitHub Actions secrets required: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`. Never commit secret values. The tenant-aware shell resolves each independent school by hostname and shows its registered education levels on `/primary`, `/secondary`, or `/advance`.
 
 ## Multi-school hostname resolution
 
